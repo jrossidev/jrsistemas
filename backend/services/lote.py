@@ -1,71 +1,28 @@
-from state import set_status_lote
-from services.totaltrac import deletar_espelhamento, iniciar_totaltrac, realizar_espelhamento
-from task_manager import set_task_completed, set_task_failed, update_task_progress
+from task_manager import update_task_progress, set_task_completed
+from services.totaltrac import iniciar_totaltrac, realizar_espelhamento, deletar_espelhamento
 
-
-def processar_lista_invisivel(task_id, acao, lista_placas):
-    total = len(lista_placas)
-    msg_inicio = f"Iniciando Lote Manual: {acao.upper()} {total} placa(s)..."
-    set_status_lote(False, 'Abrindo o navegador...')
-    update_task_progress(task_id, 10, 'Abrindo navegador e conectando ao TotalTrac...', msg_inicio)
-
-    print(f'\n🚀 [Task {task_id}] {msg_inicio}')
-
+def processar_lista_invisivel(task_id, acao, placas):
     driver = iniciar_totaltrac()
-    if not driver:
-        err_msg = '❌ Erro ao abrir o navegador ou fazer login no TotalTrac.'
-        set_status_lote(True, err_msg)
-        set_task_failed(task_id, err_msg)
-        return
-
-    sucessos = 0
-    falhas = 0
-
+    if driver is None:
+        raise RuntimeError('Não foi possível acessar o TotalTrac. Confira TOTALTRAC_LOGIN e TOTALTRAC_SENHA no backend/.env.')
+    concluidas, erros = [], []
     try:
-        update_task_progress(task_id, 20, 'Conectado ao TotalTrac. Iniciando processamento das placas...', 'Login efetuado no TotalTrac.')
-
-        for indice, placa in enumerate(lista_placas, start=1):
-            placa_limpa = placa.strip().upper()
-            if not placa_limpa:
-                continue
-
-            pct = int(20 + ((indice - 1) / total) * 75)
-            status_msg = f'Processando placa {indice}/{total} ({placa_limpa})...'
-            set_status_lote(False, status_msg)
-            update_task_progress(task_id, pct, status_msg, f'Placa {indice}/{total}: {placa_limpa} ({acao})')
-
-            def _log_worker(m):
-                print(f"[Task {task_id}] {m}")
-                update_task_progress(task_id, pct, status_msg, m)
-
-            try:
-                if acao == 'adicionar':
-                    realizar_espelhamento(driver, placa_limpa, _log_worker)
-                elif acao == 'remover':
-                    deletar_espelhamento(driver, placa_limpa, _log_worker)
-                sucessos += 1
-            except Exception as e:
-                falhas += 1
-                _log_worker(f"⚠️ Falha na placa {placa_limpa}: {e}")
-
-        msg_fim = f'🎉 Lote de {total} placa(s) processado: {sucessos} sucesso(s), {falhas} falha(s).'
-        print(f'\n[Task {task_id}] {msg_fim}')
-        set_status_lote(True, msg_fim)
-        set_task_completed(
-            task_id,
-            msg=msg_fim,
-            result={
-                'total': total,
-                'sucessos': sucessos,
-                'falhas': falhas,
-                'acao': acao,
-                'placas': lista_placas
-            }
-        )
-    except Exception as erro:
-        err_msg = f'🔥 Erro no lote manual: {erro}'
-        print(f'[Task {task_id}] {err_msg}')
-        set_status_lote(True, '❌ Erro durante o processamento do lote. Veja o terminal.')
-        set_task_failed(task_id, 'Erro durante o processamento do lote.', log_line=str(erro))
+        total=len(placas)
+        def log(msg):
+            pct=min(99, int((len(concluidas)+len(erros))*100/max(total,1)))
+            update_task_progress(task_id,pct,msg,log_line=msg)
+        for i, placa in enumerate(placas,1):
+            antes=len(concluidas)+len(erros)
+            update_task_progress(task_id,int((i-1)*100/max(total,1)),f'{i}/{total} — {placa}',log_line=f'Processando {placa}')
+            logs=[]
+            fn=realizar_espelhamento if acao=='adicionar' else deletar_espelhamento
+            fn(driver,placa,logs.append)
+            # Os helpers legados registram falhas no texto, sem retornar status estruturado.
+            falha=any(('ERRO' in x.upper() or 'ERROU' in x.upper() or '🔥' in x) for x in logs)
+            (erros if falha else concluidas).append(placa)
+            for line in logs: log(line)
+        resultado={'total':total,'concluidas':len(concluidas),'erros':len(erros),'placas_concluidas':concluidas,'placas_com_erro':erros}
+        set_task_completed(task_id,f'Lote finalizado: {len(concluidas)} concluída(s), {len(erros)} com erro.',result=resultado)
     finally:
-        driver.quit()
+        try: driver.quit()
+        except Exception: pass

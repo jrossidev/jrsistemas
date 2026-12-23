@@ -1,7 +1,76 @@
 [build]
   publish = "."
 
+# O Netlify publica a pasta inteira: bloqueia o que não é site (código do backend, scripts, etc.).
+[[redirects]]
+  from = "/backend/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/detran/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/visual/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/_interno/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/README.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
 [[headers]]
   for = "/*"
   [headers.values]
-    Access-Control-Allow-Origin = "*"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+    # Modo "Report-Only": não bloqueia nada, só avisa no console (F12). Depois de usar todos os
+    # módulos sem avisos, troque o nome para Content-Security-Policy.
+    Content-Security-Policy-Report-Only = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://viacep.com.br https://*.ngrok-free.dev https://*.ngrok-free.app https://*.ngrok.io https://*.ngrok.app; worker-src 'self' blob:; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'self'"
+
+# ---- Agenda oculta (https://jrsistemas.netlify.app/marcelo) ----
+[[redirects]]
+  from = "/marcelo"
+  to = "/marcelo.html"
+  status = 200
+
+# Caminho alternativo caso o Netlify não registre o endereço direto da função.
+[[redirects]]
+  from = "/api/agenda"
+  to = "/.netlify/functions/agenda"
+  status = 200
+
+# Não deixa baixar o código da função nem os arquivos do npm.
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/node_modules/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# Google não indexa a agenda.
+[[headers]]
+  for = "/marcelo*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"

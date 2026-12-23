@@ -192,6 +192,13 @@ input:focus, textarea:focus {
     border: 1px solid #fecaca;
 }
 
+.status-card.warning {
+    display: block;
+    background: #fffbeb;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+
 /* ── BARRA DE PROGRESSO DINÂMICA ── */
 .progress-box {
     margin-top: 16px;
@@ -376,6 +383,7 @@ input:focus, textarea:focus {
 .badge-running { background: #dbeafe; color: #1e40af; }
 .badge-completed { background: #dcfce7; color: #166534; }
 .badge-failed { background: #fee2e2; color: #991b1b; }
+.badge-warning { background: #fef3c7; color: #92400e; }
 
 .btn-download-mini {
     background: var(--accent);

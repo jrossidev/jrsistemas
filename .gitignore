@@ -21,9 +21,36 @@ backend/storage/
 /crlv_pr.py
 /diagnostico_*.py
 backend/test_*.py
+!backend/test_security.py
+!backend/test_task_queue.py
+!backend/test_uses_catalog.py
 backend/setup_certificado.md
 
 # Arquivos de backup, zips pesados e logs
 *.zip
 saida*.txt
 visual/
+_interno/
+
+# Dados privados gerados localmente ou exportados do USES
+logs/
+backend/catalogs/
+backend/orcamento_exemplos.json
+*.csv
+
+# Segredos, certificados, bancos locais e modelos OCR instalados localmente
+*.pfx
+*.p12
+*.pem
+*.key
+*.sqlite
+*.sqlite3
+*.db
+*.traineddata
+
+# Páginas locais com dados de pessoas
+/marcelo.html
+/vanessafigueiredo.html
+
+# Dependências do npm (agenda)
+node_modules/

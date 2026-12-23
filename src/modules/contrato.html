@@ -5,28 +5,58 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gerador Contratual Unicampo</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+    <script src="../js/logo.js" defer></script>
     
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/ui.css">
     <link rel="stylesheet" href="../css/modules/contrato.css">
 </head>
 <body>
 
-<div class="container">
-    <header>
+<div class="ui-page container">
+    <header class="ui-header">
+        <img id="headerLogo" class="ui-logo logo-display" alt="Logo Benali">
+        <div class="ui-title">
+            <h1>Contrato Unicampo</h1>
+            <p>Contrato + multas + informativo, em um único PDF</p>
+        </div>
+
         <button type="button" id="btnConfig" class="gear-btn" aria-label="Configurações avançadas" title="Configurações avançadas">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="3"></circle>
                 <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
             </svg>
         </button>
-        <img id="headerLogo" class="logo-display" alt="Logo Benali">
-        <h1>Contrato Unicampo</h1>
-        <p class="subtitle">Contrato + Multas + Informativo</p>
     </header>
 
     <div id="alertContainer"></div>
+    <datalist id="sugestoesVeiculos"></datalist>
+    <datalist id="sugestoesCondutores"></datalist>
 
     <form id="contratoForm" autocomplete="off" onsubmit="return false;">
         
+        <div class="option-card" id="importarDocsCard" style="flex-direction:column;align-items:stretch;gap:10px">
+            <div>
+                <strong>⚡ Preencher automático</strong>
+                <span class="option-desc">Anexe a Autorização de Locação da Unicampo e o CRLV-e do carro. Os campos abaixo são preenchidos para você conferir.</span>
+            </div>
+            <div class="input-grid">
+                <div>
+                    <label for="arq_autorizacao">Autorização Unicampo (PDF)</label>
+                    <input type="file" id="arq_autorizacao" accept="application/pdf,.pdf">
+                </div>
+                <div>
+                    <label for="arq_crlv">CRLV-e do veículo (PDF)</label>
+                    <input type="file" id="arq_crlv" accept="application/pdf,.pdf">
+                </div>
+            </div>
+            <div>
+                <button type="button" class="btn-primary" id="btnImportarDocs">Ler documentos e preencher</button>
+            </div>
+            <div id="importarDocsAvisos" role="status" style="display:none;white-space:pre-line;font-size:.9rem"></div>
+        </div>
+
         <fieldset>
             <legend>Dados do Veículo</legend>
             <div class="input-grid">
@@ -41,7 +71,7 @@
                 </div>
                 <div>
                     <label for="placa_veiculo">Placa</label>
-                    <input type="text" id="placa_veiculo" aria-label="Placa do veículo" style="text-transform: uppercase;" placeholder="ABC0D00">
+                    <input type="text" id="placa_veiculo" list="sugestoesVeiculos" class="mono" aria-label="Placa do veículo" placeholder="ABC0D00" maxlength="8">
                     <span class="error-message" id="err-placa_veiculo"></span>
                 </div>
                 <div>
@@ -60,7 +90,7 @@
             <div class="input-grid">
                 <div class="full-width">
                     <label for="nome_condutor">Nome Completo</label>
-                    <input type="text" id="nome_condutor" aria-label="Nome completo do condutor" placeholder="">
+                    <input type="text" id="nome_condutor" list="sugestoesCondutores" aria-label="Nome completo do condutor" placeholder="">
                     <span class="error-message" id="err-nome_condutor"></span>
                 </div>
                 <div>
@@ -120,8 +150,8 @@
 
         <div class="option-card">
             <div>
-                <strong style="display:block; color:#0f4db2; font-size:15px;">Formulários de Multa em Branco</strong>
-                <span style="font-size:13px; color:#555;">Escolha quantas páginas em branco serão adicionadas para preenchimento manual.</span>
+                <strong>Formulários de Multa em Branco</strong>
+                <span class="option-desc">Escolha quantas páginas em branco serão adicionadas para preenchimento manual.</span>
                 <div class="radio-group" id="multaPagesGroup">
                     <label>
                         <input type="radio" name="multaPages" value="3" checked> 3 páginas
@@ -140,35 +170,43 @@
             </label>
         </div>
 
-        <div class="option-card" id="termoInfoCard" hidden>
+        <div class="option-card" id="informativoUnicampoCard" hidden>
             <div>
-                <strong style="display:block; color:#0f4db2; font-size:15px;">Termo de Informações</strong>
-                <span style="font-size:13px; color:#555; display:block; margin-bottom:5px;">Adiciona o contrato extenso (6 páginas) com todas as obrigações e rodapé.</span>
-                
-            <div class="radio-group">
-                <label>
-                    <input type="radio" name="termCopies" value="1"> 1 Via
-                </label>
-                <label>
-                    <input type="radio" name="termCopies" value="2" checked> 2 Vias
-                </label>
-            </div>
+                <strong>Informativo Unicampo</strong>
+                <span class="option-desc">Adiciona o informativo específico do Contrato Unicampo (Condutor/Cooperado, multas, manutenção, sinistros e seguro).</span>
+                <div class="radio-group" id="infoCopiesGroup">
+                    <label>
+                        <input type="radio" name="infoCopies" value="1"> 1 Via
+                    </label>
+                    <label>
+                        <input type="radio" name="infoCopies" value="2" checked> 2 Vias
+                    </label>
+                </div>
             </div>
             <label class="switch">
-                <input type="checkbox" id="checkTermoExtenso" checked aria-label="Incluir termo extenso">
+                <input type="checkbox" id="checkInformativoUnicampo" checked aria-label="Incluir informativo Unicampo">
                 <span class="slider"></span>
             </label>
         </div>
 
-        <button type="button" class="btn-primary" id="btnGerarPDF" onclick="gerarPDF()">Baixar Documentos PDF</button>
+        <div class="action-bar">
+            <button type="button" class="btn-primary" id="btnGerarPDF" onclick="gerarPDF()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+                Baixar documentos PDF
+            </button>
+        </div>
 
     </form>
 
     <footer>
-        &copy; João Rossi 2026.
+        &copy; João Rossi 2026
     </footer>
 </div>
 
+<script src="../js/config.js" defer></script>
+<script src="../js/api.js" defer></script>
 <script src="../js/modules/contrato.js" defer></script>
+<script src="../js/ui.js" defer></script>
+<script src="../js/draft.js" defer></script>
 </body>
 </html>

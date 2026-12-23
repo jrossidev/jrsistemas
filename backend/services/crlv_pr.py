@@ -21,7 +21,14 @@ from selenium.common.exceptions import (
 )
 
 from state import set_status_crlv
-from task_manager import save_task_artifact, set_task_completed, set_task_failed, update_task_progress
+from task_manager import (
+    registrar_driver,
+    preservar_debug,
+    save_task_artifact,
+    set_task_completed,
+    set_task_failed,
+    update_task_progress,
+)
 
 URL_SERVICO = (
     "https://www.detran.pr.gov.br/servicos/Veiculo/Documentacao/"
@@ -29,15 +36,52 @@ URL_SERVICO = (
     "eletronico-CRLV-e-para-pessoa-juridica-ybrzQV34"
 )
 
-# CPF do titular do e-CPF usado para login (mesmo de todos os prints).
-CPF_LOGIN = os.getenv("CRLV_CPF_LOGIN", "905.289.999-15")
+# CPF do titular do e-CPF usado para login. Defina CRLV_CPF_LOGIN no backend/.env (nunca no código).
+CPF_LOGIN = os.getenv("CRLV_CPF_LOGIN", "").strip()
 
-# CNPJ pré-preenchido por padrão. O usuário pode sobrescrever na tela.
-CNPJ_PADRAO = os.getenv("CRLV_CNPJ_PADRAO", "15.373.411/0001-08")
+# CNPJ pré-preenchido por padrão (CRLV_CNPJ_PADRAO no .env). O usuário pode sobrescrever na tela.
+CNPJ_PADRAO = os.getenv("CRLV_CNPJ_PADRAO", "").strip()
 
 
 class CRLVBotError(Exception):
     """Erro genérico do robô, com mensagem amigável pro usuário final."""
+
+
+class DetranIndisponivelError(CRLVBotError):
+    """O site do Detran-PR está fora do ar / instável. Não é erro do robô nem
+    dos dados: o funcionário só precisa voltar e tentar de novo mais tarde."""
+
+
+# Quantas vezes o robô tenta clicar em "Gerar Documento" antes de desistir
+# e avisar que o Detran está com problema (sem espera longa entre elas).
+TENTATIVAS_GERAR = 4
+
+MSG_DETRAN_FORA = (
+    "Detran-PR fora do ar ou instável no momento. O site não respondeu "
+    "depois de {n} tentativas. Aguarde alguns minutos e tente novamente."
+)
+
+# Textos (em minúsculas) que o Detran / o navegador mostram quando o serviço caiu.
+_SINAIS_DETRAN_FORA = (
+    "ocorreu um erro ao obter o crlv",
+    "tente novamente dentro de alguns instantes",
+    "tente novamente mais tarde",
+    "serviço indisponível",
+    "servico indisponivel",
+    "serviço temporariamente indisponível",
+    "sistema indisponível",
+    "service unavailable",
+    "bad gateway",
+    "gateway time-out",
+    "gateway timeout",
+    "não foi possível acessar esse site",
+    "this site can’t be reached",
+    "this site can't be reached",
+    "err_connection",
+    "err_timed_out",
+    "err_name_not_resolved",
+    "err_internet_disconnected",
+)
 
 
 class CRLVBot:
@@ -72,6 +116,7 @@ class CRLVBot:
 
         service = Service(chromedriver_path) if chromedriver_path else Service()
         driver = webdriver.Chrome(service=service, options=options)
+        registrar_driver(driver)  # permite ao vigia fechar este Chrome se a tarefa travar
         driver.set_page_load_timeout(self.timeout)
 
         try:
@@ -148,6 +193,31 @@ class CRLVBot:
             el.click()
         except (TimeoutException, ElementClickInterceptedException):
             pass
+
+    def _detran_com_erro(self):
+        """Devolve o trecho do texto que indica Detran fora do ar, ou None.
+        Lê o texto visível da aba atual (o aviso vermelho do Detran e as
+        páginas de erro do Chrome aparecem no innerText)."""
+        try:
+            texto = self.driver.execute_script(
+                "return (document.body && document.body.innerText) || '';"
+            ) or ""
+        except Exception:
+            return None  # alert aberto, aba fechando etc. -- não conclui nada
+        texto = " ".join(texto.lower().split())
+        for sinal in _SINAIS_DETRAN_FORA:
+            if sinal in texto:
+                return sinal
+        return None
+
+    def _levantar_se_detran_fora(self, log_func=print, tentativas=TENTATIVAS_GERAR):
+        """Se a tela atual mostra erro do Detran: salva screenshot e levanta
+        DetranIndisponivelError. Se não, não faz nada."""
+        sinal = self._detran_com_erro()
+        if sinal:
+            log_func(f"Detran com problema (detectado: '{sinal}').")
+            self._salvar_debug("detran_fora_do_ar")
+            raise DetranIndisponivelError(MSG_DETRAN_FORA.format(n=tentativas))
 
     def _salvar_debug(self, etapa):
         """Salva screenshot + HTML da página no momento da falha, pra dar pra
@@ -679,6 +749,8 @@ class CRLVBot:
             if novos:
                 candidato = os.path.join(self.download_dir, novos[0])
                 break
+            # Sem arquivo ainda: se o Detran mostrou erro, não adianta esperar os 90s.
+            self._levantar_se_detran_fora()
             time.sleep(1)
 
         if not candidato:
@@ -791,7 +863,7 @@ class CRLVBot:
         except Exception:
             pass
 
-    def _clicar_gerar_documento(self, log_func=print, arquivos_antes=None, tentativas=4, espera_por_tentativa=4):
+    def _clicar_gerar_documento(self, log_func=print, arquivos_antes=None, tentativas=TENTATIVAS_GERAR, espera_por_tentativa=4):
         """
         Clique dedicado pro botão final 'Gerar Documento CRLV-e' -- o
         passo mais crítico do fluxo (é o que dispara o download), e o
@@ -828,14 +900,22 @@ class CRLVBot:
             agora = set(os.listdir(self.download_dir))
             return bool([f for f in (agora - antes) if not f.endswith(".crdownload")])
 
+        viu_erro_detran = False
+
         for tentativa in range(1, tentativas + 1):
             self._esconder_widgets_flutuantes()
             el = self._localizar_botao_gerar_documento()
 
             if el is None:
-                log_func(f"Tentativa {tentativa}/{tentativas}: ainda não achei o botão, tentando de novo...")
-                self._salvar_debug(f"botao_gerar_nao_encontrado_tentativa_{tentativa}")
-                time.sleep(1.5)
+                if self._detran_com_erro():
+                    viu_erro_detran = True
+                    log_func(f"Tentativa {tentativa}/{tentativas}: Detran mostrou erro na tela.")
+                    self._salvar_debug(f"detran_erro_tentativa_{tentativa}")
+                    time.sleep(3)
+                else:
+                    log_func(f"Tentativa {tentativa}/{tentativas}: ainda não achei o botão, tentando de novo...")
+                    self._salvar_debug(f"botao_gerar_nao_encontrado_tentativa_{tentativa}")
+                    time.sleep(1.5)
                 continue
 
             try:
@@ -890,7 +970,19 @@ class CRLVBot:
                 if _tem_arquivo_novo():
                     log_func("O clique funcionou -- o download já começou.")
                     return
+                if self._detran_com_erro():
+                    viu_erro_detran = True
+                    log_func(f"Tentativa {tentativa}/{tentativas}: Detran respondeu com erro.")
+                    self._salvar_debug(f"detran_erro_tentativa_{tentativa}")
+                    break
                 time.sleep(0.5)
+
+        # Esgotou as tentativas. Se o Detran estava com erro, para aqui e avisa
+        # (o funcionário volta depois) em vez de esperar mais 90s pelo download.
+        if viu_erro_detran and self._detran_com_erro():
+            log_func(f"Detran continuou com erro após {tentativas} tentativas -- desistindo.")
+            self._salvar_debug("detran_fora_do_ar")
+            raise DetranIndisponivelError(MSG_DETRAN_FORA.format(n=tentativas))
 
         log_func(
             f"Cliquei {tentativas}x em 'Gerar Documento CRLV-e' e nenhum "
@@ -973,10 +1065,14 @@ class CRLVBot:
             log_func(f"PDF baixado temporariamente em: {caminho_pdf}")
             return caminho_pdf
 
+        except DetranIndisponivelError:
+            raise  # screenshot já foi salvo no ponto em que o erro foi detectado
         except CRLVBotError:
             self._salvar_debug("erro_crlvboterror")
             raise
         except TimeoutException as e:
+            # Antes de culpar seletor/dados: o Detran pode simplesmente estar fora.
+            self._levantar_se_detran_fora(log_func)
             self._salvar_debug("erro_timeout")
             raise CRLVBotError(
                 "Um dos passos demorou demais ou o elemento não foi encontrado. "
@@ -986,6 +1082,11 @@ class CRLVBot:
                 f"Detalhe técnico: {e}"
             )
         except Exception as e:
+            # Falha de rede/carregamento (ex.: net::ERR_*) no site do Detran também conta.
+            self._levantar_se_detran_fora(log_func)
+            if "net::err_" in str(e).lower():
+                self._salvar_debug("detran_fora_do_ar")
+                raise DetranIndisponivelError(MSG_DETRAN_FORA.format(n=1))
             self._salvar_debug("erro_geral")
             raise CRLVBotError(f"Erro inesperado no robô: {e}")
 
@@ -1009,7 +1110,14 @@ def executar_crlv_invisivel(task_id_ou_renavam, renavam_ou_placa=None, placa_ou_
         cnpj = placa_ou_cnpj
 
     cnpj_final = (cnpj or CNPJ_PADRAO).strip() or CNPJ_PADRAO
+    if not CPF_LOGIN or not cnpj_final:
+        msg_cfg = "Configure CRLV_CPF_LOGIN (e CRLV_CNPJ_PADRAO, ou informe o CNPJ na tela) no arquivo backend/.env."
+        set_status_crlv(True, f"❌ {msg_cfg}")
+        if task_id:
+            set_task_failed(task_id, msg_cfg)
+        return
     pasta_download = tempfile.mkdtemp(prefix="crlv_")
+    falhou = False
     headless = os.getenv("CRLV_HEADLESS", "true").lower() != "false"
 
     bot = None
@@ -1056,12 +1164,19 @@ def executar_crlv_invisivel(task_id_ou_renavam, renavam_ou_placa=None, placa_ou_
                 artifact_path=caminho_permanente
             )
 
+    except DetranIndisponivelError as e:
+        falhou = True  # mantém o screenshot em storage/debug/<id>
+        set_status_crlv(True, f"🛑 {e}")
+        if task_id:
+            set_task_failed(task_id, str(e), result={'motivo': 'detran_indisponivel'})
     except CRLVBotError as e:
+        falhou = True
         msg_err = f"❌ {e}"
         set_status_crlv(True, msg_err)
         if task_id:
             set_task_failed(task_id, str(e))
     except Exception as e:
+        falhou = True
         msg_err = f"❌ Erro inesperado no robô: {e}"
         set_status_crlv(True, msg_err)
         if task_id:
@@ -1069,4 +1184,8 @@ def executar_crlv_invisivel(task_id_ou_renavam, renavam_ou_placa=None, placa_ou_
     finally:
         if bot:
             bot.fechar()
-            shutil.rmtree(pasta_download, ignore_errors=True)
+        # Antes o rmtree apagava os screenshots/HTML de debug na hora. Agora, se a emissão
+        # falhou, eles são copiados para storage/debug/<id> (e limpos após 14 dias).
+        if falhou:
+            preservar_debug(task_id or f"sem-id-{placa.upper()}", pasta_download)
+        shutil.rmtree(pasta_download, ignore_errors=True)

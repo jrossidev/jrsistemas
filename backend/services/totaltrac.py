@@ -8,6 +8,8 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
+from task_manager import registrar_driver
+
 
 TOTALTRAC_LOGIN_URL = 'https://totaltracmanager.com.br/login'
 TOTALTRAC_ESPELHAMENTO_URL = 'https://totaltracmanager.com.br/espelhamento_placa'
@@ -26,9 +28,15 @@ def iniciar_totaltrac():
         return None
 
     options = webdriver.ChromeOptions()
-    options.add_argument('--start-maximized')
+    # TOTALTRAC_HEADLESS=true roda o Chrome sem janela (nada abre na tela do servidor).
+    if os.getenv('TOTALTRAC_HEADLESS', 'false').strip().lower() in ('1', 'true', 'sim', 'yes'):
+        options.add_argument('--headless=new')
+        options.add_argument('--window-size=1920,1080')
+    else:
+        options.add_argument('--start-maximized')
 
     driver = webdriver.Chrome(options=options)
+    registrar_driver(driver)  # permite ao vigia fechar este Chrome se a tarefa travar
     driver.get(TOTALTRAC_LOGIN_URL)
     wait = WebDriverWait(driver, DEFAULT_WAIT_SECONDS)
 

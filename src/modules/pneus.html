@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Calculadora de Pneus</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/ui.css">
     <link rel="stylesheet" href="../css/modules/robo.css">
     <style>
         .result-value {
@@ -42,5 +43,10 @@
     </div>
 
     <script src="../js/modules/pneus.js" defer></script>
+<script>
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); document.getElementById('btnPneu').click(); }
+        });
+    </script>
 </body>
 </html>

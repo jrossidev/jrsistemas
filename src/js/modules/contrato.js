@@ -23,14 +23,13 @@
         multaPages: () => document.querySelector('input[name="multaPages"]:checked'),
         multaPagesGroup: $('multaPagesGroup'),
         checkMultaBranco: $('checkMultaBranco'),
-        checkTermoExtenso: $('checkTermoExtenso'),
-        termoInfoCard: $('termoInfoCard'),
+        checkInformativoUnicampo: $('checkInformativoUnicampo'),
+        informativoUnicampoCard: $('informativoUnicampoCard'),
         btnConfig: $('btnConfig'),
         btnGerarPDF: $('btnGerarPDF'),
         alertContainer: $('alertContainer')
     };
 
-    const logoBase64 = "data:image/png;base64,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";
 
     // ==================== UTILIDADES ====================
     const showAlert = (message, type = 'error') => {
@@ -162,9 +161,59 @@
         return isValid;
     };
 
+    // ==================== PREENCHIMENTO AUTOMÁTICO ====================
+    // Sugestões aparecem diretamente nos campos de condutor e placa. Não há tela
+    // separada de busca: basta começar a digitar e escolher o registro sugerido.
+    function preencherPessoa(p) {
+        const mapa = { nome_condutor:'name', cpf_condutor:'cpf', rg_condutor:'rg', cep_condutor:'cep', endereco_condutor:'address', bairro_condutor:'neighborhood', cidade_condutor:'city', telefone_condutor:'phone', email_condutor:'email' };
+        Object.entries(mapa).forEach(([id,chave]) => { if ($(id) && p[chave] != null) $(id).value = p[chave]; });
+    }
+    function preencherVeiculo(v) {
+        const mapa = { placa_veiculo:'plate', modelo_veiculo:'model', ano_veiculo:'year', chassi_veiculo:'chassis', renavam_veiculo:'renavam' };
+        Object.entries(mapa).forEach(([id,chave]) => { if ($(id) && v[chave] != null) $(id).value = v[chave]; });
+    }
+    function configurarSugestoes(campoId, listaId, tipo) {
+        const campo = $(campoId), lista = $(listaId);
+        if (!campo || !lista || !window.JRS_API) return;
+        let timer = null;
+        let registros = [];
+        campo.addEventListener('input', () => {
+            clearTimeout(timer);
+            const termo = campo.value.trim();
+            if (termo.length < 3) { lista.replaceChildren(); registros = []; return; }
+            timer = setTimeout(async () => {
+                try {
+                    const dados = await window.JRS_API.apiJson('/api/registry/lookup?q=' + encodeURIComponent(termo));
+                    registros = tipo === 'person' ? (dados.people || []) : (dados.vehicles || []);
+                    lista.replaceChildren();
+                    registros.forEach((registro, index) => {
+                        const option = document.createElement('option');
+                        option.value = tipo === 'person' ? registro.name : registro.plate;
+                        option.label = tipo === 'person' ? `CPF ${registro.cpf || ''}` : `${registro.model || 'Veículo'} ${registro.year || ''}`;
+                        option.dataset.index = String(index);
+                        lista.appendChild(option);
+                    });
+                    const exato = registros.find(r => (tipo === 'person' ? r.name : r.plate).toLocaleLowerCase('pt-BR') === termo.toLocaleLowerCase('pt-BR'));
+                    if (exato) tipo === 'person' ? preencherPessoa(exato) : preencherVeiculo(exato);
+                } catch (erro) {
+                    // Sem sessão autenticada do Robô/CRLV, o contrato continua utilizável;
+                    // apenas as sugestões e a gravação compartilhada ficam indisponíveis.
+                    if (erro.status !== 401) console.debug('Sugestões indisponíveis nesta sessão.');
+                }
+            }, 320);
+        });
+        campo.addEventListener('change', () => {
+            const valor = campo.value.trim().toLocaleLowerCase('pt-BR');
+            const escolhido = registros.find(r => (tipo === 'person' ? r.name : r.plate).toLocaleLowerCase('pt-BR') === valor);
+            if (escolhido) tipo === 'person' ? preencherPessoa(escolhido) : preencherVeiculo(escolhido);
+        });
+    }
+
     // ==================== INICIALIZAÇÃO ====================
     window.addEventListener('load', () => {
         document.getElementById('headerLogo').src = logoBase64;
+        configurarSugestoes('nome_condutor', 'sugestoesCondutores', 'person');
+        configurarSugestoes('placa_veiculo', 'sugestoesVeiculos', 'vehicle');
         setHoje();
 
         // Adicionar listeners com event delegation
@@ -191,11 +240,11 @@
         elements.checkMultaBranco.addEventListener('change', toggleMultaPagesGroup);
         toggleMultaPagesGroup();
 
-        // Engrenagem: mostra/esconde o card "Termo de Informações"
-        // (o termo continua ligado por padrão, 2 vias, mesmo escondido)
+        // Engrenagem: mostra/esconde o card "Informativo Unicampo"
+        // (o informativo continua ligado por padrão, 2 vias, mesmo escondido)
         elements.btnConfig.addEventListener('click', () => {
-            const abrir = elements.termoInfoCard.hidden;
-            elements.termoInfoCard.hidden = !abrir;
+            const abrir = elements.informativoUnicampoCard.hidden;
+            elements.informativoUnicampoCard.hidden = !abrir;
             elements.btnConfig.classList.toggle('active', abrir);
         });
     });
@@ -501,174 +550,228 @@ if (elements.checkMultaBranco.checked) {
     }
 }
 
-            // ===== TERMO DE INFORMAÇÕES (EXTENSO 6 PÁGINAS) =====
-            if (elements.checkTermoExtenso.checked) {
-                // Pega a quantidade selecionada (1 ou 2)
-                const copies = document.querySelector('input[name="termCopies"]:checked').value;
+            // ===== INFORMATIVO UNICAMPO (CONDUTOR/COOPERADO) =====
+            if (elements.checkInformativoUnicampo && elements.checkInformativoUnicampo.checked) {
 
-                // Loop para gerar as cópias (1 ou 2 vezes)
-                for(let copy = 0; copy < copies; copy++) {
-                    
-                    const startPage = doc.internal.getNumberOfPages() + 1; // Página onde o termo começa
+                // Função para desenhar Cabeçalho e Rodapé em cada página
+                const drawInfoPageFrame = (pageIndex, totalPages) => {
+                    // --- Cabeçalho ---
+                    let hY = margin;
+                    if (logoBase64 && logoBase64.startsWith("data:image")) {
+                        doc.addImage(logoBase64, 'PNG', margin, hY, 50, 12);
+                        hY += 20;
+                    }
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(11);
+                    doc.setTextColor(100);
+                    doc.text("INFORMATIVO - CONTRATO UNICAMPO", pageWidth / 2, hY, { align: 'center' });
+                    hY += 5;
+                    doc.text("CONDIÇÕES E OBRIGAÇÕES DO CONDUTOR/COOPERADO", pageWidth / 2, hY, { align: 'center' });
+                    doc.setTextColor(0);
 
-                    // Função para desenhar Cabeçalho e Rodapé em cada página
-                    const drawPageFrame = (pageIndex, totalPages) => {
-                        // --- Cabeçalho ---
-                        let hY = margin;
-                        if (logoBase64 && logoBase64.startsWith("data:image")) {
-                            doc.addImage(logoBase64, 'PNG', margin, hY, 50, 12);
-                            hY += 20;
-                        }
-                        doc.setFont("helvetica", "bold");
-                        doc.setFontSize(11);
-                        doc.setTextColor(100); 
-                        doc.text("INFORMAÇÕES, CONDIÇÕES E OBRIGAÇÕES", pageWidth / 2, hY, { align: 'center' });
-                        hY += 5;
-                        doc.text("A SEREM RESPEITADAS NA LOCAÇÃO DE VEICULOS", pageWidth / 2, hY, { align: 'center' });
-                        doc.setTextColor(0); 
+                    // --- Rodapé ---
+                    const footerY = pageHeight - 20;
+                    const boxHeight = 12;
 
-                        // --- Rodapé ---
-                        const footerY = pageHeight - 20;
-                        const boxHeight = 12;
-                        
-                        doc.setDrawColor(100);
-                        doc.rect(margin, footerY - 5, contentWidth, boxHeight);
-                        
-                        doc.setFontSize(8);
-                        doc.setTextColor(100);
-                        doc.text("Visto:", margin + 2, footerY);
-                        
-                        doc.setTextColor(0);
-                        const signLabel = "CONDUTOR________________________";
-                        const signWidth = doc.getTextWidth(signLabel);
-                        doc.text(signLabel, pageWidth - margin - signWidth - 2, footerY + 4);
+                    doc.setDrawColor(100);
+                    doc.rect(margin, footerY - 5, contentWidth, boxHeight);
 
-                        doc.setFontSize(8);
-                        doc.setTextColor(100);
-                        const pageNumText = `Página ${pageIndex} de ${totalPages}`;
-                        doc.text(pageNumText, pageWidth - margin - doc.getTextWidth(pageNumText), pageHeight - 5);
+                    doc.setFontSize(8);
+                    doc.setTextColor(100);
+                    doc.text("Visto:", margin + 2, footerY);
 
-                        return hY + 15; // Retorna Y inicial para o conteúdo
-                    };
+                    doc.setTextColor(0);
+                    const signLabel = "CONDUTOR/COOPERADO________________________";
+                    const signWidth = doc.getTextWidth(signLabel);
+                    doc.text(signLabel, pageWidth - margin - signWidth - 2, footerY + 4);
 
-                    // Definição Manual do Conteúdo por Página (Para garantir fidelidade)
-                    const pagesData = [
-                        // --- PÁGINA 1 ---
-                        [
-                            { type: 'text', val: "Para melhor informar a CONDUTOR do veiculo locado, de propriedade da LOCADORA, esta com intuito de resguardar futuros direitos e bem ainda, proporcionar maior clareza na locação que se inicia a mesma apresenta referidas informações, condições e obrigações:", bold: false },
-                            { type: 'title', val: "1. CONSTITUEM OBRIGAÇÕES DA LOCATÁRIA/PREPOSTO/CONDUTOR" },
-                            { type: 'item', id: "1.1.", val: "Utilizar o veículo somente para atividades licita e de acordo com as especificações do fabricante para sua utilização." },
-                            { type: 'item', id: "1.2.", val: "Devolver, no termo final do contrato, ou qualquer outra data avençada, o veículo no endereço da LOCADORA ou em qualquer outro local devidamente combinado, juntamente com toda a documentação recebida, em perfeito estado de uso e conservação, tal como recebeu no momento de assinatura do TERMO DE VISTORIA, ressalvados os desgastes naturais." },
-                            { type: 'item', id: "1.3.", val: "Entregar os veículos somente a motorista(s) devidamente habilitado(s) e autorizado(s) que deverá (ão) seguir expressamente as disposições do Código Nacional de Trânsito, Código Penal e quaisquer outras, aplicáveis a espécie, sob pena de rescisão automática do presente, com a cobrança de 20% sobre o valor pactuado, excluídas as despesas que decorram de tal falta." },
-                            { type: 'item', id: "1.4.", val: "Utilizar, sempre que estacionar o carro qualquer que seja o tempo previsto de permanência, o dispositivo antifurto, evitando o estacionamento em locais ermos ou perigosos." },
-                            { type: 'item', id: "1.5.", val: "A LOCATÁRIA/PREPOSTO/CONDUTOR devem se abster terminantemente de conduzir/utilizar o veículo não podendo, sob qualquer pretexto, ser utilizado para fins diversos da destinação específica, conforme previsto no Certificado de Registro e/ou especificações do fabricante, tais como:" },
-                            { type: 'sub', id: "1.5.1.", val: "Transportar materiais ilícitos, químicos ou inflamáveis;" },
-                            { type: 'sub', id: "1.5.2.", val: "Transporte de passageiro ou carga mediante pagamento;" },
-                            { type: 'sub', id: "1.5.3.", val: "Utilizar o veículo para rebocar, guinchar ou empurrar outro veículo ou qualquer espécie de objeto ou equipamento, salvo sob autorização formal da LOCADORA;" },
-                            { type: 'sub', id: "1.5.4.", val: "Utilizar o veículo para transporte de: entulhos, tijolos, areia, pedras, e quaisquer objetos que o danifique;" },
-                            { type: 'sub', id: "1.5.5.", val: "Cometimento de ilícitos penais;" },
-                            { type: 'sub', id: "1.5.6.", val: "Em atividades desportivas, “rachas”, ou competições de qualquer espécie;" },
-                            { type: 'sub', id: "1.5.7.", val: "Sob efeito de álcool, entorpecentes, narcóticos ou medicamentos que possam afetar a capacidade de condução do veículo." },
-                            { type: 'item', id: "1.6.", val: "A LOCATÁRIA/PREPOSTO/CONDUTOR responderá civil e criminalmente por troca, falta e substituição indevida de acessórios, componentes ou peças integrantes dos veículos efetuadas indevidamente e/ou sem anuência expressa da LOCADORA." }
-                        ],
-                        // --- PÁGINA 2 ---
-                        [
-                            { type: 'item', id: "1.7.", val: "Tem conhecimento a LOCATÁRIA/PREPOSTO/CONDUTOR que a LOCADORA mantém os pneus e baterias dos veículos identificados e os mesmos serão exigidos momento de trocas/substituições, sob pena de pagamento do valor do mesmo." },
-                            { type: 'item', id: "1.8.", val: "Arcar com despesas de combustíveis, consertos de pneus e câmaras." },
-                            { type: 'item', id: "1.9.", val: "Fazer a manutenção periódica preventiva do(s) veículo(s) locado(s), conforme manual do fabricante, tais como: verificação do nível de óleo, nível de água dos reservatórios, calibragem dos pneus, trocas de óleo, entre outros." },
-                            { type: 'item', id: "1.10.", val: "Conservar os veículos em bom estado e não utilizar o(s) veículo(s) para rebocar ou empurrar outro bem como qualquer espécie de objeto ou equipamento." },
-                            { type: 'item', id: "1.11.", val: "Assumir a responsabilidade objetiva por quaisquer multas que incidam sobre o(s) veículo(s) objeto(s) do contrato, que venham a ser aplicadas no prazo de vigência da locação." },
-                            { type: 'item', id: "1.12.", val: "Pagar todas as multas e penalidades decorrentes de infrações às leis e regulamentos de trânsito independente de qualquer discussão quanto à procedência ou improcedência, justiça ou injustiça das penalidades, estendendo-se tal responsabilidade mesmo depois de findo o contrato e desde que se refira ao período de utilização do veículo pela LOCATÁRIA/PREPOSTO/CONDUTOR." },
-                            { type: 'item', id: "1.13.", val: "Tem ciência e concorda a LOCATÁRIA/PREPOSTO/CONDUTOR que se for paga até o prazo de validade há desconto de 20% (vinte por cento), porém será cobrada uma taxa de administração pela LOCADORA à LOCATÁRIA/PREPOSTO/CONDUTOR de 20% (vinte por cento), sobre a mesma." },
-                            { type: 'item', id: "1.14.", val: "Em razão de qualquer multa aplicada, a informação sobre o CONDUTOR é de inteira e exclusiva responsabilidade da LOCATÁRIA/PREPOSTO/CONDUTOR, bem como a entrega dos documentos necessários e, não o fazendo, poderá a LOCADORA cobrar daquela todos e quaisquer prejuízos decorrentes da omissão." },
-                            { type: 'item', id: "1.15.", val: "A LOCATÁRIA/PREPOSTO/CONDUTOR, no momento da indicação à LOCADORA do condutor do veículo, deverá entregar cópia autenticada da carteira de habilitação, bem como procuração específica, com firma reconhecida, onde o condutor outorga à LOCADORA poderes específicos para que esta proceda à identificação dele perante os órgãos de trânsito competentes." },
-                            { type: 'item', id: "1.16.", val: "Independentemente da apresentação de defesa ou recurso por parte da LOCATÁRIA/PREPOSTO/CONDUTOR, esta se obriga a disponibilizar à LOCADORA, no prazo de 72horas, a contar do conhecimento da notificação de multa, o valor correspondente à infração comunicada, valor esse que será devolvido ao LOCATÁRIO em caso de procedência da defesa ou recurso." }
-                        ],
-                        // --- PÁGINA 3 ---
-                        [
-                            { type: 'item', id: "1.17.", val: "A LOCADORA obriga-se a comunicar o condutor e a LOCATÁRIA/PREPOSTO/CONDUTOR por e-mail a ocorrência da notificação de infração." },
-                            { type: 'title', val: "2. DAS OBRIGAÇOES DA LOCATÁRIA/PREPOSTO/CONDUTOR EM CASO DE FURTO, ROUBO OU INCÊNDIO, SINISTRO" },
-                            { type: 'item', id: "2.1.", val: "A LOCATÁRIA/PREPOSTO/CONDUTOR deverá providenciar, em caso de furto, roubo, incêndio ou sinistro do veículo, no prazo máximo de 24horas, a contar do evento, ou de que dele tenha conhecimento, o registro da ocorrência perante repartição policial competente, extraindo a respectiva certidão, que deverá ser entregue à LOCADORA para acionamento do seguro." },
-                            { type: 'item', id: "2.2.", val: "Requerer, em caso de acidente de trânsito, a realização de Perícia – Danos ou Perícia – Crime (em caso de existir vítima), ao DETRAN ou autoridade policial competente e inexistindo condições para a realização de perícia, tem ciência que torna-se obrigatória a solicitação da presença de autoridade policial no local, para anotações e emissão de Boletim de Ocorrência e assim deverá fazê-lo." },
-                            { type: 'item', id: "2.3.", val: "No caso da inexistência de autoridade policial local, a LOCATÁRIA/PREPOSTO/CONDUTOR ficará obrigada a fazer o registro da ocorrência na repartição policial mais próxima, obtendo respectiva certidão, para imediata entrega à LOCADORA." },
-                            { type: 'item', id: "2.4.", val: "Anotar, sempre que existentes, nomes, dados pessoais e endereços completos de testemunhas presenciais de acidentes envolvendo o veículo locado." },
-                            { type: 'item', id: "2.5.", val: "Não fazer qualquer tipo de acordo, negociação ou promessa com terceiros envolvidos em acidentes, devendo eximir a LOCADORA de qualquer responsabilidade neste sentido." },
-                            { type: 'item', id: "2.6.", val: "Reembolsar todo o processo de sinistro (quando validado), no prazo máximo de 72horas, a contar do efetivo comunicado de sua validação, via email." },
-                            { type: 'title', val: "3. DAS PENALIDADES" },
-                            { type: 'item', id: "3.1.", val: "Em caso da ocorrência de qualquer sinistro, deverá a LOCATÁRIA/PREPOSTO/CONDUTOR pagar o valor de R$ 2.000,00 (dois mil reais) a titulo de compensação, sem prejuízo das demais penalidades aplicáveis. Sendo a culpa da colisão do terceiro e se este cobrir integralmente o valor dos danos, a LOCATÁRIA/PREPOSTO/CONDUTOR ficará isenta do pagamento do valor estabelecido." },
-                            { type: 'item', id: "3.2.", val: "Caso a LOCATÁRIA/PREPOSTO/CONDUTOR descumpra a obrigação de informar o condutor do veiculo, apresentar a documentação, ou pagar a multa devida, no prazo e modo acordado, tem ciência que suportará multa de 2,00% (dois por cento) do valor faturado relativo ao mês da infração contratual." }
-                        ],
-                        // --- PÁGINA 4 ---
-                        [
-                            { type: 'item', id: "3.3.", val: "Se a LOCATÁRIA/PREPOSTO/CONDUTOR proceder com notória negligência na guarda e/ou utilização do carro, especialmente deixá-lo abandonado ou estacionado com portas destravadas ou vidros abaixados, chave na ignição, etc, transitar com o veículo fora do território nacional ou se proceder com culpa grave ou dolo, nos casos de acidentes de transito ou quaisquer outros eventos que possam envolver o veículo locado, suportará integralmente com o pagamento referente ao dano." },
-                            { type: 'item', id: "3.4.", val: "Caso a LOCATÁRIA/PREPOSTO/CONDUTOR não devolva o veiculo em perfeitas condições de uso, tal como recebeu, e apresentando qualquer tipo de avaria a LOCADORA se reserva no direito de efetuar a realização de três orçamentos, podendo adotar qualquer uma das condutas abaixo, sem prejuízo da aplicação da penalidade:" },
-                            { type: 'sub', id: "3.4.1.", val: "Promover os reparos necessários de acordo com o menor orçamento obtido, ou" },
-                            { type: 'sub', id: "3.4.2.", val: "Promover as medidas judiciais ou administrativas cabíveis para seu integral ressarcimento." },
-                            { type: 'item', id: "3.5.", val: "Se a LOCATÁRIA/PREPOSTO/CONDUTOR não proceder a lavratura do boletim de ocorrência, bem como, não informar a autoridade policial sobre ocorrido, impossibilidade assim o recebimento do seguro contratado, deverá suportar todas e quaisquer despesas decorrentes, de forma ampla e integral, inclusive no que diz respeito a eventuais indenizações, seja em relation a LOCADORA ou terceiros envolvidos no acidade, fato que desde já tem ciência e concorda." },
-                            { type: 'item', id: "3.6.", val: "Em caso de furto, roubo, incêndio ou perda total do veículo locado a LOCATÁRIA/PREPOSTO/CONDUTOR pagará a LOCADORA o valor de 20% (vinte por cento) do valor comercial do veículo de acordo com a Tabela FIPE." },
-                            { type: 'item', id: "3.7.", val: "Em caso de sinistro, a LOCATÁRIA/PREPOSTO/CONDUTOR pagará a LOCADORA o valor de 10% (dez por cento) do valor comercial do veículo de acordo com a Tabela FIPE." },
-                            { type: 'item', id: "3.8.", val: "Fica estabelecido que a vida útil do pneu é de 40.000km e, em caso de troca do mesmo com quilometragem inferior a este limite, a LOCATÁRIA/PREPOSTO/CONDUTOR pagará à LOCADORA o valor dos custos do mesmo." },
-                            { type: 'title', val: "4. DO SEGURO DO VEICULO" },
-                            { type: 'item', id: "4.1.", val: "Tem conhecimento a LOCATÁRIA/PREPOSTO/CONDUTOR que o veículo locado possui apenas seguro em relação a terceiros, com os seguintes limites:" },
-                            { type: 'sub', id: "4.1.1.", val: "Danos materiais (DM) provocados em veículos ou bens de terceiros até a importância de R$ 150.000,00 (cento e cinquenta mil reais)." },
-                            { type: 'sub', id: "4.1.2.", val: "Danos corporais (DC) causados a terceiros até a importância de R$ 150.000,00 (cento e cinquenta mil reais)." },
-                            { type: 'item', id: "4.2.", val: "Em virtude dos limites estabelecidos, será de única e integral responsabilidade da LOCATÁRIA/PREPOSTO/CONDUTOR o pagamento de todo e qualquer valor que exceda a cada um." }
-                        ],
-                        // --- PÁGINA 5 ---
-                        [
-                            { type: 'item', id: "4.3.", val: "Ocorrendo sinistro/colisão, furto ou roubo do veículo locado, em qualquer circunstância, a LOCATÁRIA/PREPOSTO/CONDUTOR pagará à LOCADORA, também, as diárias e despesas de locação até a data do registro da ocorrência junto à autoridade policial competente." },
-                            { type: 'item', id: "4.4.", val: "Fica devidamente acordado e esclarecido entre as PARTES que a LOCATÁRIA/PREPOSTO/CONDUTOR responderá pelos danos causados a terceiros, quando o valor destes danos for superior aos cobertos pela proteção “DM” e “DC” mencionados nesta clausula, seja por força de ordem judicial e/ou extrajudicial." },
-                            { type: 'item', id: "4.5.", val: "Responde a LOCATÁRIA/PREPOSTO/CONDUTOR diretamente pelos acidentes em que o(s) veículo(s) por si locado(s) se envolver (em), independentemente da culpa ou de quem estiver conduzindo-o, tanto no âmbito cível, criminal ou trabalhista." },
-                            { type: 'item', id: "4.6.", val: "Fica pactuado que a perda total do veículo se dará e assim será considerada também quando os valores apresentados para recuperação do veiculo, for igual ou superior a 50% (cinquenta por cento) do valor do mesmo, de acordo com a tabela FIPE." },
-                            { type: 'item', id: "4.7.", val: "Caso a LOCADORA, por sua conveniência, resolva reparar o dano do veículo, esta se reserva no direito de exigir o pagamento do reparo da LOCATÁRIA/PREPOSTO/CONDUTOR, que será comprovado via nota fiscal e feito pelo menor de três orçamentos." },
-                            { type: 'item', id: "4.8.", val: "A LOCATÁRIA/PREPOSTO/CONDUTOR fica obrigada a suportar integralmente o dano em caso de furto, caso seja comprovada a existência de negligência na guarda do veículo e, em caso de sinistro, seja comprovada a existência de imprudência, negligência e imperícia na condução e manuseio do veículo." },
-                            { type: 'item', id: "4.9.", val: "Se comprovado o dolo, seja da LOCATÁRIA/PREPOSTO/CONDUTOR, seu proposto ou condutor, o ressarcimento do dano será feito em qualquer hipótese." },
-                            { type: 'title', val: "5. DISPOSIÇÕES GERAIS" },
-                            { type: 'item', id: "5.1.", val: "O veículo locado pode trafegar somente em território nacional, ressalvada a hipótese de autorização expressa da LOCADORA para a transposição das fronteiras nacionais." },
-                            { type: 'item', id: "5.2.", val: "A LOCADORA, através de seus prepostos, poderá exercer a fiscalização e acompanhamento, que consistirá no direito de vistoriar o(s) veículo(s) quando do recebimento e durante o período de permanência dos mesmos na posse da LOCATÁRIA/PREPOSTO/CONDUTOR e, a seu critério, solicitar as substituições e os reparos que forem julgados necessários." },
-                            { type: 'item', id: "5.3.", val: "A LOCADORA poderá acompanhar e fiscalizar a forma de utilização do(s) veículo(s) locado(s), orientando a LOCATÁRIA/PREPOSTO/CONDUTOR no sentido de atender às especificações recomendadas pelas montadoras." }
-                        ],
-                        // --- PÁGINA 6 ---
-                        [
-                            { type: 'item', id: "5.4.", val: "A LOCATÁRIA/PREPOSTO/CONDUTOR arcará com todos os danos causados ao(s) veículo(s), quando utilizados em condições anormais, isto é, fora das especificações recomendadas pelas montadoras." },
-                            { type: 'item', id: "5.5.", val: "A LOCATÁRIA/PREPOSTO/CONDUTOR torna-se civil e criminalmente responsável pelas declarações prestadas no ato da assinatura do presente contrato." },
-                            { type: 'item', id: "5.6.", val: "Este contrato é pessoal e intransferível, tornando a LOCATÁRIA/PREPOSTO/CONDUTOR, enquanto vigente, depositária do veiculo locado, sendo vedada a sublocação ou empréstimo, a qualquer título, sem prévia e expressa autorização da LOCADORA." },
-                            { type: 'item', id: "5.7.", val: "A LOCATÁRIA/PREPOSTO/CONDUTOR reconhece expressamente que a LOCADORA torna-se credora de dívida líquida, certa e exigível dos valores devidos a título de locação e demais valores que integram o presente contrato, tais como multas de transito, penalidades, valores de ressarcimento, etc." },
-                            { type: 'item', id: "5.8.", val: "As PARTES convencionam que a LOCADORA poderá oferecer como caução os créditos originados do presente contrato, independentemente de qualquer notificação à LOCATÁRIA/PREPOSTO/CONDUTOR, onde por este instrumento, já exara sua ciência e concordância." },
-                            { type: 'item', id: "5.9.", val: "Eventuais tolerâncias da LOCADORA para com a LOCATÁRIA/PREPOSTO/CONDUTOR no cumprimento das obrigações ajustadas neste Instrumento constituem mera liberalidade, não importando em hipótese alguma em novação, permanecendo íntegras as cláusulas e condições aqui contratadas." },
-                            { type: 'bold_text', val: "Por este instrumento, o CONDUTOR declara que recebeu o presente e leu todas as cláusulas obrigacionais que estão disciplinadas no presente instrumento, não podendo alegar desconhecimento de suas clausulas, condições e obrigações." },
-                            { type: 'date', val: `Maringá-PR, ${dataExtenso}` },
-                            { type: 'signature' }
-                        ]
-                    ];
+                    doc.setFontSize(8);
+                    doc.setTextColor(100);
+                    const pageNumText = `Página ${pageIndex} de ${totalPages}`;
+                    doc.text(pageNumText, pageWidth - margin - doc.getTextWidth(pageNumText), pageHeight - 5);
 
-                    // Loop para gerar cada página exatamente como definido
-                    pagesData.forEach((pageContent, index) => {
+                    return hY + 15; // Retorna Y inicial para o conteúdo
+                };
+
+                // ===== CONTEÚDO ATUALIZADO (conforme "Informacoes_-_NOVO.docx") =====
+                const infoContent = [
+                    { type: 'text', val: "Para melhor informar a CONDUTOR do veículo locado, de propriedade da LOCADORA, está com intuito de resguardar futuros direitos e bem ainda, proporcionar maior clareza na locação que se inicia a mesma apresenta referidas informações, condições e obrigações:" },
+
+                    { type: 'title', val: "1. CONSTITUEM OBRIGAÇÕES DA LOCATÁRIA/PREPOSTO/CONDUTOR" },
+                    { type: 'item', id: "1.1.", val: "Utilizar o veículo somente para atividades lícita e de acordo com as especificações do fabricante para sua utilização." },
+                    { type: 'item', id: "1.2.", val: "Devolver, no termo final do contrato, ou qualquer outra data avençada, o veículo no endereço da LOCADORA ou em qualquer outro local devidamente combinado, juntamente com toda a documentação recebida, em perfeito estado de uso e conservação, tal como recebeu no momento de assinatura do TERMO DE VISTORIA, ressalvados os desgastes naturais." },
+                    { type: 'item', id: "1.3.", val: "Entregar os veículos somente a motorista(s) devidamente habilitado(s) e autorizado(s) que deverá(ão) seguir expressamente as disposições do Código Nacional de Trânsito, Código Penal e quaisquer outras, aplicáveis a espécie, sob pena de rescisão automática do presente, com a cobrança de 20% sobre o valor pactuado, excluídas as despesas que decorram de tal falta." },
+                    { type: 'item', id: "1.4.", val: "Utilizar, sempre que estacionar o carro qualquer que seja o tempo previsto de permanência, o dispositivo antifurto, evitando o estacionamento em locais ermos ou perigosos." },
+                    { type: 'item', id: "1.5.", val: "A LOCATÁRIA/PREPOSTO/CONDUTOR devem se abster terminantemente de conduzir/utilizar o veículo não podendo, sob qualquer pretexto, ser utilizado para fins diversos da destinação específica, conforme previsto no Certificado de Registro e/ou especificações do fabricante, tais como:" },
+                    { type: 'subitem', id: "1.5.1.", val: "Transportar materiais ilícitos, químicos ou inflamáveis;" },
+                    { type: 'subitem', id: "1.5.2.", val: "Transporte de passageiro ou carga mediante pagamento;" },
+                    { type: 'subitem', id: "1.5.3.", val: "Utilizar o veículo para rebocar, guinchar ou empurrar outro veículo ou qualquer espécie de objeto ou equipamento, salvo sob autorização formal da LOCADORA;" },
+                    { type: 'subitem', id: "1.5.4.", val: "Utilizar o veículo para transporte de: entulhos, tijolos, areia, pedras, e quaisquer objetos que o danifique;" },
+                    { type: 'subitem', id: "1.5.5.", val: "Cometimento de ilícitos penais;" },
+                    { type: 'subitem', id: "1.5.6.", val: "Em atividades desportivas, \"rachas\", ou competições de qualquer espécie;" },
+                    { type: 'subitem', id: "1.5.7.", val: "Sob efeito de álcool, entorpecentes, narcóticos ou medicamentos que possam afetar a capacidade de condução do veículo." },
+                    { type: 'item', id: "1.6.", val: "A LOCATÁRIA/PREPOSTO/CONDUTOR responderá civil e criminalmente por troca, falta e substituição indevida de acessórios, componentes ou peças integrantes dos veículos efetuadas indevidamente e/ou sem anuência expressa da LOCADORA." },
+                    { type: 'item', id: "1.7.", val: "Tem conhecimento a LOCATÁRIA/PREPOSTO/CONDUTOR que a LOCADORA mantém os pneus e baterias dos veículos totalmente identificados e os mesmos serão exigidos momento de trocas/substituições, sob pena de pagamento do valor do mesmo." },
+                    { type: 'item', id: "1.8.", val: "Arcar com despesas de combustíveis, consertos de pneus e câmaras." },
+                    { type: 'item', id: "1.9.", val: "Arcar com despesas de pedágio e verificação dos devidos aplicativos para pagamento." },
+                    { type: 'item', id: "1.10.", val: "Fazer a manutenção periódica preventiva do(s) veículo(s) locado(s), conforme manual do fabricante, tais como: verificação do nível de óleo, nível de água dos reservatórios, calibragem dos pneus, trocas de óleo, entre outros." },
+                    { type: 'item', id: "1.11.", val: "Conservar os veículos em bom estado e não utilizar o(s) veículo(s) para rebocar ou empurrar outro bem como qualquer espécie de objeto ou equipamento." },
+
+                    { type: 'title', val: "2. MULTAS E PENALIDADES COMETIDAS DURANTE O USO DO VEÍCULO" },
+                    { type: 'item', id: "2.1.", val: "Assumir a responsabilidade objetiva por quaisquer multas que incidam sobre o(s) veículo(s) objeto(s) do contrato, que venham a ser aplicadas no prazo de vigência da locação." },
+                    { type: 'item', id: "2.2.", val: "Pagar, todas as multas e penalidades decorrentes de infrações às leis e regulamentos de trânsito independente de qualquer discussão quanto à procedência ou improcedência, justiça ou injustiça das penalidades, estendendo-se, também, ao usuário do veículo locado, empregado ou preposto, estendendo-se tal responsabilidade mesmo depois de findo este contrato, desde que a penalidade se refira ao período de utilização do veículo pela LOCATÁRIA, ressalvadas as hipóteses de penalização por irregularidade na documentação ou mesmo do(s) veículo(s), onde a LOCADORA responderá pela multa, estendendo-se tal responsabilidade mesmo depois de findo o contrato e desde que se refira ao período de utilização do veículo pela LOCATÁRIA/PREPOSTO/CONDUTOR." },
+                    { type: 'item', id: "2.3.", val: "Em razão de qualquer multa aplicada, a informação sobre o CONDUTOR é de inteira e exclusiva responsabilidade da LOCATÁRIA/PREPOSTO/CONDUTOR, bem como a entrega dos documentos necessários e, não o fazendo, poderá a LOCADORA cobrar daquela todos e quaisquer prejuízos decorrentes da omissão." },
+                    { type: 'item', id: "2.4.", val: "A LOCATÁRIA/PREPOSTO/CONDUTOR, no momento da indicação à LOCADORA do condutor do veículo, deverá entregar ou enviar via WhatsApp cópia da carteira de habilitação, bem como a autorização assinada igualmente a CNH, onde o condutor outorga à LOCADORA poderes específicos para que esta proceda à identificação dele perante os órgãos de trânsito competentes." },
+                    { type: 'item', id: "2.5.", val: "A LOCADORA obriga-se a comunicar o condutor e a LOCATÁRIA/PREPOSTO/CONDUTOR por e-mail a ocorrência da notificação de infração. Estipula-se o prazo de 7 dias corridos para resposta, onde o CONDUTOR pode optar em se identificar e pagar o valor normal da multa ou não se identificar e pagar o valor da multa dobrado. Caso tenha decorrido esse prazo e não obtenhamos resposta a multa é identificada no nome do cooperado." },
+                    { type: 'item', id: "2.6.", val: "Quando a multa estiver vinculada ao nome do cooperado será avisado via e-mail e caso deseje efetuar o pagamento com o desconto concedido pelo Detran (20% ou 40%, conforme cadastro), é necessário que o pagamento seja realizado até a data informada. Após o pagamento é obrigatório o envio do comprovante para que possamos dar baixa no sistema e concluir o processo internamente." },
+                    { type: 'item', id: "2.7.", val: "Independentemente da apresentação de defesa ou recurso por parte da LOCATÁRIA/PREPOSTO/CONDUTOR, à infração comunicada, quando a mesma estiver disponível será paga pela LOCADORA e faturada ao LOCATÁRIA/PREPOSTO/CONDUTOR." },
+                    { type: 'item', id: "2.8.", val: "Tem ciência e concorda a LOCATÁRIA/PREPOSTO/CONDUTOR que se for paga até o prazo de validade há desconto de 20% (vinte por cento), porém será cobrada uma taxa de administração pela LOCADORA à LOCATÁRIA/PREPOSTO de 20% (vinte por cento), sobre a mesma, sendo essa a taxa administrativa de multas prevista em contrato." },
+                    { type: 'item', id: "2.9.", val: "Caso o pagamento não seja efetuado e comprovado até a data limite, daremos sequência ao pagamento da infração diretamente via Locadora/Unicampo, sem o repasse de qualquer desconto, mesmo que o aplicativo do Detran ainda mostre o prazo válido. Pagamentos realizados após a data limite não serão reembolsados, pois a locadora necessita de um tempo hábil para processar o pagamento e evitar inadimplência ou duplicidade." },
+
+                    { type: 'title', val: "3. DAS OBRIGAÇÕES DA LOCATÁRIA/PREPOSTO/CONDUTOR EM CASO DE FURTO, ROUBO OU INCÊNDIO, SINISTRO" },
+                    { type: 'item', id: "3.1.", val: "A LOCATÁRIA/PREPOSTO/CONDUTOR deverá providenciar, em caso de furto, roubo, incêndio ou sinistro do veículo, no prazo máximo de 24 horas, a contar do evento, ou de que dele tenha conhecimento, o registro da ocorrência perante repartição policial competente, extraindo a respectiva certidão, que deverá ser entregue à LOCADORA para acionamento do seguro." },
+                    { type: 'item', id: "3.2.", val: "Requerer, em caso de acidente de trânsito, a realização de Perícia – Danos ou Perícia – Crime (em caso de existir vítima), ao DETRAN ou autoridade policial competente e inexistindo condições para a realização de perícia, tem ciência que torna-se obrigatória a solicitação da presença de autoridade policial no local, para anotações e emissão de Boletim de Ocorrência e assim deverá fazê-lo." },
+                    { type: 'item', id: "3.3.", val: "No caso da inexistência de autoridade policial local, a LOCATÁRIA/PREPOSTO/CONDUTOR ficará obrigada a fazer o registro da ocorrência na repartição policial mais próxima, obtendo respectiva certidão, para imediata entrega à LOCADORA." },
+                    { type: 'item', id: "3.4.", val: "Anotar, sempre que existentes, nomes, dados pessoais e endereços completos de testemunhas presenciais de acidentes envolvendo o veículo locado." },
+                    { type: 'item', id: "3.5.", val: "Não fazer qualquer tipo de acordo, negociação ou promessa com terceiros envolvidos em acidentes, devendo eximir a LOCADORA de qualquer responsabilidade neste sentido." },
+                    { type: 'item', id: "3.6.", val: "Reembolsar todo o processo de sinistro (quando validado), no prazo máximo de 72 horas, a contar do efetivo comunicado de sua validação, via e-mail." },
+
+                    { type: 'title', val: "4. DAS PENALIDADES" },
+                    { type: 'item', id: "4.1.", val: "Em caso da ocorrência de qualquer sinistro, deverá a LOCATÁRIA/PREPOSTO/CONDUTOR pagar o valor de R$ 2.000,00 (dois mil reais) a título de compensação, sem prejuízo das demais penalidades aplicáveis. Sendo a culpa da colisão do terceiro e se este cobrir integralmente o valor dos danos, a LOCATÁRIA/PREPOSTO/CONDUTOR ficará isenta do pagamento do valor estabelecido." },
+                    { type: 'item', id: "4.2.", val: "Caso a LOCATÁRIA/PREPOSTO/CONDUTOR descumpra a obrigação de informar o condutor do veículo, apresentar a documentação, ou pagar a multa devida, no prazo e modo acordado, tem ciência que suportará multa de 2,00% (dois por cento) do valor faturado relativo ao mês da infração contratual." },
+                    { type: 'item', id: "4.3.", val: "Se a LOCATÁRIA/PREPOSTO/CONDUTOR proceder com notória negligência na guarda e/ou utilização do carro, especialmente deixá-lo abandonado ou estacionado com portas destravadas ou vidros abaixados, chave na ignição, etc, transitar com o veículo fora do território nacional ou se proceder com culpa grave ou dolo, nos casos de acidentes de trânsito ou quaisquer outros eventos que possam envolver o veículo locado, suportará integralmente com o pagamento referente ao dano." },
+                    { type: 'item', id: "4.4.", val: "Caso a LOCATÁRIA/PREPOSTO/CONDUTOR não devolva o veículo em perfeitas condições de uso, tal como recebeu, e apresentando qualquer tipo de avaria a LOCADORA se reserva no direito de efetuar a realização de três orçamentos, podendo adotar qualquer uma das condutas abaixo, sem prejuízo da aplicação da penalidade:" },
+                    { type: 'subitem', id: "4.4.1.", val: "Promover os reparos necessários de acordo com o menor orçamento obtido, ou" },
+                    { type: 'subitem', id: "4.4.2.", val: "Promover as medidas judiciais ou administrativas cabíveis para seu integral ressarcimento." },
+                    { type: 'item', id: "4.5.", val: "Se a LOCATÁRIA/PREPOSTO/CONDUTOR não proceder a lavratura do boletim de ocorrência, bem como, não informar a autoridade policial sobre ocorrido, impossibilitando assim o recebimento do seguro contratado, deverá suportar todas e quaisquer despesas decorrentes, de forma ampla e integral, inclusive no que diz respeito a eventuais indenizações, seja em relação a LOCADORA ou terceiros envolvidos no acidente, fato que desde já tem ciência e concorda." },
+                    { type: 'item', id: "4.6.", val: "Em caso de furto, roubo, incêndio ou perda total do veículo locado a LOCATÁRIA/PREPOSTO/CONDUTOR pagará a LOCADORA o valor de 16% (dezesseis por cento) do valor comercial do veículo de acordo com a Tabela FIPE." },
+                    { type: 'item', id: "4.7.", val: "Em caso de sinistro, a LOCATÁRIA/PREPOSTO/CONDUTOR pagará a LOCADORA o valor de 8% (oito por cento) do valor comercial do veículo de acordo com a Tabela FIPE." },
+                    { type: 'item', id: "4.8.", val: "Fica estabelecido que a vida útil do pneu é de 35.000km e, em caso de troca do mesmo com quilometragem inferior a este limite, a LOCATÁRIA/PREPOSTO/CONDUTOR pagará à LOCADORA o valor dos custos do mesmo." },
+
+                    { type: 'title', val: "5. DO SEGURO DO VEÍCULO" },
+                    { type: 'item', id: "5.1.", val: "Tem conhecimento a LOCATÁRIA/PREPOSTO/CONDUTOR que o veículo locado possui apenas seguro em relação a terceiros, com os seguintes limites:" },
+                    { type: 'subitem', id: "5.1.1.", val: "Danos materiais (DM) provocados em veículos ou bens de terceiros até a importância de R$ 150.000,00 (cento e cinquenta mil reais)." },
+                    { type: 'subitem', id: "5.1.2.", val: "Danos corporais (DC) causados a terceiros até a importância de R$ 150.000,00 (cento e cinquenta mil reais)." },
+                    { type: 'item', id: "5.2.", val: "Em virtude dos limites estabelecidos, será de única e integral responsabilidade da LOCATÁRIA/PREPOSTO/CONDUTOR o pagamento de todo e qualquer valor que exceda a cada um." },
+                    { type: 'item', id: "5.3.", val: "Ocorrendo sinistro/colisão, furto ou roubo do veículo locado, em qualquer circunstância, a LOCATÁRIA/PREPOSTO/CONDUTOR pagará à LOCADORA, também, as diárias e despesas de locação até a data do registro da ocorrência junto à autoridade policial competente." },
+                    { type: 'item', id: "5.4.", val: "Fica devidamente acordado e esclarecido entre as PARTES que a LOCATÁRIA/PREPOSTO/CONDUTOR responderá pelos danos causados a terceiros, quando o valor destes danos for superior aos cobertos pela proteção \"DM\" e \"DC\" mencionados nesta cláusula, seja por força de ordem judicial e/ou extrajudicial." },
+                    { type: 'item', id: "5.5.", val: "Responde a LOCATÁRIA/PREPOSTO/CONDUTOR diretamente pelos acidentes em que o(s) veículo(s) por si locado(s) se envolver(em), independentemente da culpa ou de quem estiver conduzindo-o, tanto no âmbito cível, criminal ou trabalhista." },
+                    { type: 'item', id: "5.6.", val: "Fica pactuado que a perda total do veículo se dará e assim será considerada também quando os valores apresentados para recuperação do veículo, for igual ou superior a 50% (cinquenta por cento) do valor do mesmo, de acordo com a tabela FIPE." },
+                    { type: 'item', id: "5.7.", val: "Caso a LOCADORA, por sua conveniência, resolva reparar o dano do veículo, esta se reserva no direito de exigir o pagamento do reparo da LOCATÁRIA/PREPOSTO/CONDUTOR, que será comprovado via nota fiscal e feito pelo menor de três orçamentos." },
+                    { type: 'item', id: "5.8.", val: "A LOCATÁRIA/PREPOSTO/CONDUTOR fica obrigada a suportar integralmente o dano em caso de furto, caso seja comprovada a existência de negligência na guarda do veículo e, em caso de sinistro, seja comprovada a existência de imprudência, negligência e imperícia na condução e manuseio do veículo." },
+                    { type: 'item', id: "5.9.", val: "Se comprovado o dolo, seja da LOCATÁRIA/PREPOSTO/CONDUTOR, seu proposto ou condutor, o ressarcimento do dano será feito em qualquer hipótese." },
+
+                    { type: 'title', val: "6. DISPOSIÇÕES GERAIS" },
+                    { type: 'item', id: "6.1.", val: "O veículo locado pode trafegar somente em território nacional, ressalvada a hipótese de autorização expressa da LOCADORA para a transposição das fronteiras nacionais." },
+                    { type: 'item', id: "6.2.", val: "A LOCADORA, através de seus prepostos, poderá exercer a fiscalização e acompanhamento, que consistirá no direito de vistoriar o(s) veículo(s) quando do recebimento e durante o período de permanência dos mesmos na posse da LOCATÁRIA/PREPOSTO/CONDUTOR e, a seu critério, solicitar as substituições e os reparos que forem julgados necessários." },
+                    { type: 'item', id: "6.3.", val: "A LOCADORA poderá acompanhar e fiscalizar a forma de utilização do(s) veículo(s) locado(s), orientando a LOCATÁRIA/PREPOSTO/CONDUTOR no sentido de atender às especificações recomendadas pelas montadoras." },
+                    { type: 'item', id: "6.4.", val: "A LOCATÁRIA/PREPOSTO/CONDUTOR arcará com todos os danos causados ao(s) veículo(s), quando utilizados em condições anormais, isto é, fora das especificações recomendadas pelas montadoras." },
+                    { type: 'item', id: "6.5.", val: "A LOCATÁRIA/PREPOSTO/CONDUTOR torna-se civil e criminalmente responsável pelas declarações prestadas no ato da assinatura do presente contrato." },
+                    { type: 'item', id: "6.6.", val: "Este contrato é pessoal e intransferível, tornando a LOCATÁRIA/PREPOSTO/CONDUTOR, enquanto vigente, depositária do veículo locado, sendo vedada a sublocação ou empréstimo, a qualquer título, sem prévia e expressa autorização da LOCADORA." },
+                    { type: 'item', id: "6.7.", val: "A LOCATÁRIA/PREPOSTO/CONDUTOR reconhece expressamente que a LOCADORA torna-se credora de dívida líquida, certa e exigível dos valores devidos a título de locação e demais valores que integram o presente contrato, tais como multas de trânsito, penalidades, valores de ressarcimento, etc." },
+                    { type: 'item', id: "6.8.", val: "As PARTES convencionam que a LOCADORA poderá oferecer como caução os créditos originados do presente contrato, independentemente de qualquer notificação à LOCATÁRIA/PREPOSTO/CONDUTOR, onde por este instrumento, já exara sua ciência e concordância." },
+                    { type: 'item', id: "6.9.", val: "Eventuais tolerâncias da LOCADORA para com a LOCATÁRIA/PREPOSTO/CONDUTOR no cumprimento das obrigações ajustadas neste Instrumento constituem mera liberalidade, não importando em hipótese alguma em novação, permanecendo íntegras as cláusulas e condições aqui contratadas." },
+
+                    { type: 'bold_text', val: "Por este instrumento, o CONDUTOR declara que recebeu o presente e leu todas as cláusulas obrigacionais que estão disciplinadas no presente instrumento, não podendo alegar desconhecimento de suas cláusulas, condições e obrigações." },
+                    { type: 'date', val: `Maringá-PR, ${dataExtenso}`, keepWithNext: true },
+                    { type: 'signature_info' }
+                ];
+
+                // Estima a altura (em mm) que cada elemento vai ocupar, replicando os incrementos usados no desenho
+                const estimateElementHeight = (element) => {
+                    doc.setFontSize(10);
+                    if (element.type === 'title') {
+                        const lines = doc.splitTextToSize(element.val, contentWidth);
+                        return lines.length * 5 + 5;
+                    } else if (element.type === 'item') {
+                        const width = contentWidth - 10;
+                        const lines = doc.splitTextToSize(element.val, width);
+                        return lines.length * 4 + 2;
+                    } else if (element.type === 'subitem') {
+                        const width = contentWidth - 20;
+                        const lines = doc.splitTextToSize(element.val, width);
+                        return lines.length * 4 + 2;
+                    } else if (element.type === 'text') {
+                        const lines = doc.splitTextToSize(element.val, contentWidth);
+                        return lines.length * 4 + 5;
+                    } else if (element.type === 'bold_text') {
+                        const lines = doc.splitTextToSize(element.val, contentWidth);
+                        return lines.length * 4 + 10;
+                    } else if (element.type === 'date') {
+                        return 12;
+                    } else if (element.type === 'signature_info') {
+                        return 18;
+                    }
+                    return 0;
+                };
+
+                // Divide o conteúdo em páginas automaticamente, respeitando o espaço disponível
+                const infoStartY = margin + 40; // altura fixa do cabeçalho (logo + 2 linhas de título)
+                const infoMaxY = pageHeight - 26; // reserva espaço para o rodapé
+                const infoAvailableHeight = infoMaxY - infoStartY;
+
+                const infoPagesData = [];
+                let currentPage = [];
+                let usedHeight = 0;
+                let i = 0;
+                while (i < infoContent.length) {
+                    // Monta uma "corrente" de elementos que precisam ficar juntos na mesma página
+                    // (ex.: declaração final + data + assinatura, para não deixar a assinatura sozinha)
+                    let chain = [infoContent[i]];
+                    let chainHeight = estimateElementHeight(infoContent[i]);
+                    let j = i;
+                    while (infoContent[j] && infoContent[j].keepWithNext && infoContent[j + 1]) {
+                        j++;
+                        chain.push(infoContent[j]);
+                        chainHeight += estimateElementHeight(infoContent[j]);
+                    }
+
+                    if (usedHeight + chainHeight > infoAvailableHeight && currentPage.length > 0) {
+                        infoPagesData.push(currentPage);
+                        currentPage = [];
+                        usedHeight = 0;
+                    }
+                    chain.forEach(el => currentPage.push(el));
+                    usedHeight += chainHeight;
+                    i = j + 1;
+                }
+                if (currentPage.length > 0) {
+                    infoPagesData.push(currentPage);
+                }
+
+                // Pega a quantidade de vias selecionada (1 ou 2, padrão 2)
+                const infoCopiesEl = document.querySelector('input[name="infoCopies"]:checked');
+                const infoCopies = infoCopiesEl ? parseInt(infoCopiesEl.value, 10) : 2;
+
+                // Loop para gerar as vias (1 ou 2 vezes), cada uma com todas as páginas
+                for (let via = 0; via < infoCopies; via++) {
+                    infoPagesData.forEach((pageContent, index) => {
                         doc.addPage();
-                        let yPos = drawPageFrame(index + 1, 6); // Desenha frame e pega Y inicial
-                        doc.setFontSize(10); // Redefine o tamanho após o rodapé (que usa 8pt)
+                        let yPos = drawInfoPageFrame(index + 1, infoPagesData.length);
+                        doc.setFontSize(10);
 
                         pageContent.forEach(element => {
                             if (element.type === 'title') {
                                 doc.setFont("helvetica", "bold");
                                 yPos += 5;
-                                doc.text(element.val, margin, yPos);
-                                yPos += 5;
+                                const titleLines = doc.splitTextToSize(element.val, contentWidth);
+                                doc.text(titleLines, margin, yPos);
+                                yPos += titleLines.length * 5 + 5;
                             } else if (element.type === 'item') {
                                 doc.setFont("helvetica", "normal");
                                 const indent = margin + 10;
                                 const width = contentWidth - 10;
                                 const lines = doc.splitTextToSize(element.val, width);
-                                doc.text(element.id, margin, yPos); 
-                                doc.text(lines, indent, yPos);   
+                                doc.text(element.id, margin, yPos);
+                                doc.text(lines, indent, yPos);
                                 yPos += lines.length * 4 + 2;
-                            } else if (element.type === 'sub') {
+                            } else if (element.type === 'subitem') {
                                 doc.setFont("helvetica", "normal");
                                 const indent = margin + 20;
                                 const width = contentWidth - 20;
                                 const lines = doc.splitTextToSize(element.val, width);
-                                doc.text(element.id, margin + 5, yPos); 
-                                doc.text(lines, indent, yPos);   
+                                doc.text(element.id, margin + 10, yPos);
+                                doc.text(lines, indent, yPos);
                                 yPos += lines.length * 4 + 2;
                             } else if (element.type === 'text') {
                                 doc.setFont("helvetica", "normal");
@@ -683,26 +786,26 @@ if (elements.checkMultaBranco.checked) {
                                 yPos += lines.length * 4 + 5;
                             } else if (element.type === 'date') {
                                 doc.setFont("helvetica", "normal");
-                                yPos += 10;
+                                yPos += 8;
                                 doc.text(element.val, margin, yPos);
-                                yPos += 10;
-                            } else if (element.type === 'signature') {
+                                yPos += 4;
+                            } else if (element.type === 'signature_info') {
                                 // Bloco de Assinatura Centralizado
-                                yPos += 20;
+                                yPos += 10;
                                 const lineLength = 80;
                                 const centerX = pageWidth / 2;
                                 const lineStart = centerX - (lineLength / 2);
                                 const lineEnd = centerX + (lineLength / 2);
 
                                 doc.setDrawColor(0);
-                                doc.line(lineStart, yPos, lineEnd, yPos); // Linha
-                                
+                                doc.line(lineStart, yPos, lineEnd, yPos);
+
                                 doc.setFont("helvetica", "bold");
-                                doc.text(data.nome_condutor, centerX, yPos + 5, { align: 'center' }); // Nome centralizado
-                                
+                                doc.text(data.nome_condutor, centerX, yPos + 5, { align: 'center' });
+
                                 doc.setFontSize(9);
                                 doc.setFont("helvetica", "normal");
-                                doc.text('CONDUTOR', centerX, yPos + 10, { align: 'center' }); // Cargo centralizado
+                                doc.text('CONDUTOR/COOPERADO(A)', centerX, yPos + 9, { align: 'center' });
                             }
                         });
                     });
@@ -710,7 +813,24 @@ if (elements.checkMultaBranco.checked) {
             }
 
             doc.save(`Contrato_Unicampo_${data.placa_veiculo}.pdf`);
-            showAlert('PDF gerado com sucesso!', 'success');
+            // O histórico e os dados reutilizáveis ficam no backend local (mesmo servidor do robô).
+            try {
+                if (window.JRS_API) {
+                    const pdfData = doc.output('datauristring');
+                    await window.JRS_API.postJsonPublic('/api/registry/contract', {
+                        person: { name:data.nome_condutor, cpf:data.cpf_condutor, rg:data.rg_condutor, cep:data.cep_condutor, address:data.endereco_condutor, neighborhood:data.bairro_condutor, city:data.cidade_condutor, phone:data.telefone_condutor, email:data.email_condutor },
+                        vehicle: { plate:data.placa_veiculo, model:data.modelo_veiculo, year:data.ano_veiculo, chassis:data.chassi_veiculo, renavam:data.renavam_veiculo },
+                        summary: { start:data.inicio_contrato, end:data.fim_contrato, monthly_value:data.valor_contrato },
+                        pdf: pdfData
+                    });
+                    showAlert('PDF gerado e dados do condutor/veículo atualizados para a próxima locação.', 'success');
+                } else {
+                    showAlert('PDF gerado.', 'success');
+                }
+            } catch (saveError) {
+                console.warn('Não foi possível salvar o histórico:', saveError);
+                showAlert('PDF gerado, mas não foi possível registrar o contrato no servidor. Verifique se o servidor e o ngrok estão ligados.', 'warning');
+            }
         } catch (error) {
             console.error('Erro ao gerar PDF:', error);
             showAlert(`Erro ao gerar PDF: ${error.message}`, 'error');
@@ -718,3 +838,58 @@ if (elements.checkMultaBranco.checked) {
             elements.btnGerarPDF.disabled = false;
         }
     }
+
+// ==================== IMPORTAR AUTORIZAÇÃO UNICAMPO + CRLV ====================
+// Lê os PDFs no servidor e preenche o formulário. Nada é gerado aqui: o operador confere e baixa como sempre.
+window.addEventListener('load', () => {
+    const btn = $('btnImportarDocs');
+    if (!btn) return;
+    const box = $('importarDocsAvisos');
+    const msg = (texto, cor) => { box.textContent = texto; box.style.color = cor; box.style.display = texto ? 'block' : 'none'; };
+
+    btn.addEventListener('click', async () => {
+        const aut = $('arq_autorizacao').files[0];
+        const crlv = $('arq_crlv').files[0];
+        if (!aut) { msg('Escolha o PDF da Autorização da Unicampo.', '#b45309'); return; }
+        if (!window.JRS_API || !window.APP_CONFIG) { msg('API não carregada. Recarregue a página.', '#b91c1c'); return; }
+        if (!window.APP_CONFIG.getSenha()) {
+            const s = window.prompt('Senha de autorização do sistema:');
+            if (!s) return;
+            window.APP_CONFIG.setSenha(s.trim());
+        }
+        btn.disabled = true;
+        const textoOriginal = btn.textContent;
+        btn.textContent = '⏳ Lendo...';
+        msg('', '');
+        try {
+            const form = new FormData();
+            form.append('autorizacao', aut, aut.name);
+            if (crlv) form.append('crlv', crlv, crlv.name);
+            const dados = await window.JRS_API.apiJson('/api/contrato/ler-documentos', { method: 'POST', body: form });
+
+            Object.entries(dados.campos || {}).forEach(([id, valor]) => {
+                const el = $(id);
+                if (el && valor !== '') { el.value = valor; clearFieldError(id); }
+            });
+
+            // A autorização traz só o nome da cidade; a UF vem do CEP (ViaCEP). Falhou? Fica só o nome.
+            const cep = (dados.campos.cep_condutor || '').replace(/\D/g, '');
+            if (cep.length === 8) {
+                try {
+                    const r = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+                    const c = await r.json();
+                    if (c && !c.erro && c.uf) elements.cidadeCondutor.value = `${dados.campos.cidade_condutor || c.localidade} / ${c.uf}`;
+                } catch (e) { /* mantém só o nome da cidade */ }
+            }
+
+            const avisos = dados.avisos || [];
+            msg(avisos.length ? '⚠️ Confira:\n• ' + avisos.join('\n• ') : '✅ Campos preenchidos. Confira e baixe o PDF.',
+                avisos.length ? '#b45309' : '#15803d');
+        } catch (erro) {
+            msg('❌ ' + erro.message, '#b91c1c');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = textoOriginal;
+        }
+    });
+});

@@ -5,7 +5,9 @@
     <title>Robô Unicampo</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/modules/robo.css">
-</head>
+<style>
+.history-actions{display:flex;gap:8px;flex-wrap:wrap}.history-filters{display:flex;gap:8px;margin:12px 0}.history-filters select{flex:1;min-width:0;padding:10px;border:1px solid #d8e0ea;border-radius:9px;background:#fff}.task-row{padding:12px;border:1px solid #e1e7ef;border-radius:10px;margin:8px 0;background:#fff}.task-row strong{display:block;color:#1e3555}.task-meta{font-size:12px;color:#64748b;margin-top:4px}.task-ok{color:#047857}.task-error{color:#b91c1c}@media(max-width:520px){.history-filters{flex-direction:column}}
+</style></head>
 <body>
     <div class="wrap">
         <div class="panel">
@@ -66,10 +68,20 @@
 
             <div id="statusLote" class="status-card"></div>
 
+            <hr>
+            <section class="history-section">
+              <div class="history-header"><h3>Histórico de operações</h3><div class="history-actions"><button type="button" class="btn-refresh" id="btnAtualizarHistorico">Atualizar</button><button type="button" class="btn-refresh" id="btnExportarHistorico">Exportar Excel (CSV)</button></div></div>
+              <div class="history-filters">
+                <select id="filtroTipo"><option value="">Todos os tipos</option><option value="vex_sync">Integração VEX</option><option value="lote_manual">Lote manual</option></select>
+                <select id="filtroStatus"><option value="">Todos os resultados</option><option value="COMPLETED">Concluídas</option><option value="FAILED">Com erro</option><option value="RUNNING">Em execução</option><option value="PENDING">Na fila</option></select>
+              </div>
+              <div id="historicoRobo" class="history-list"><p>Carregando histórico...</p></div>
+            </section>
         </div>
     </div>
 
     <script src="../js/config.js" defer></script>
+    <script src="../js/api.js" defer></script>
     <script src="../js/modules/robo.js" defer></script>
 </body>
 </html>

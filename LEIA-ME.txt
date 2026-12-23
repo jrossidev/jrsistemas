@@ -1,0 +1,16 @@
+JR SISTEMAS — INICIALIZAÇÃO OCULTA
+
+O Windows foi configurado para iniciar servidor e ngrok sem deixar janelas de CMD abertas.
+As saídas ficam registradas na pasta logs, ao lado dos arquivos de inicialização:
+- logs\servidor.log
+- logs\servidor-error.log
+- logs\ngrok.log
+- logs\inicializacao.log
+- logs\instalacao.log
+
+Para abrir localmente neste computador, execute AbrirSistema.bat.
+Para parar servidor e ngrok, execute PararServidor.bat.
+
+Se a janela ficar esperando, consulte primeiro logs\inicializacao.log. Em seguida, abra logs\servidor-error.log para ver erros de Python. A inicialização mostra progresso e termina após 45 segundos com a pasta de logs aberta.
+
+O atalho AbrirSistema verifica se o backend já responde e evita iniciar outra cópia. Depois de alterações no código, reinicie o backend com PararServidor.bat e execute AbrirSistema.bat.

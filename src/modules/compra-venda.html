@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compra e Venda de Veículos</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/ui.css"><link rel="stylesheet" href="../css/modules/compra-venda.css">
+</head>
+<body>
+<div class="ui-page container">
+<header class="ui-header">
+ <div class="module-mark" aria-hidden="true">🚘</div>
+ <div class="ui-title"><span class="eyebrow">MÓDULO COMERCIAL</span><h1>Compra e Venda de Veículos</h1><p>Preencha os dados para gerar contratos, repasses e aditivos em PDF.</p></div>
+ <span class="ui-chip">Documento em PDF</span>
+</header>
+<div class="module-intro"><strong>Monte seu contrato com mais agilidade.</strong><span>Os campos marcados com * são obrigatórios. Confira os dados antes de gerar o documento.</span></div>
+<div id="alertContainer" aria-live="polite"></div>
+<div class="module-notice-backdrop" id="moduleNotice" role="dialog" aria-modal="true" aria-labelledby="moduleNoticeTitle" aria-describedby="moduleNoticeText">
+ <section class="module-notice-card">
+  <div class="notice-symbol" aria-hidden="true">!</div>
+  <span class="notice-kicker">ATENÇÃO</span>
+  <h2 id="moduleNoticeTitle">Modulo em Desenvolvimento</h2>
+  <p id="moduleNoticeText">Este módulo gera documentos de compra e venda de veículos. Porém necessita polimento, todo documento gerado precisa ser revisado, está em fase de testes.</p>
+  <button type="button" class="btn-primary" id="moduleNoticeConfirm">Entendi, continuar</button>
+ </section>
+</div>
+<form id="vendaForm" autocomplete="off" onsubmit="return false">
+ <fieldset>
+  <legend>Modalidade do documento</legend>
+  <div class="input-grid">
+   <div class="full-width"><label for="tipoContrato">Tipo de contrato</label>
+    <select id="tipoContrato">
+     <option value="garantia">Compra e venda com garantia — consumidor final</option>
+     <option value="repasse">Compra e venda sem garantia contratual adicional — repasse / lojista</option>
+     <option value="aditivo">Aditivo — veículo batido / sinistrado / terceiro</option>
+    </select>
+   </div>
+   <div><label for="cidadeContrato">Cidade/UF da assinatura</label><input id="cidadeContrato" value="Maringá/PR"></div>
+   <div><label for="dataContrato">Data</label><input id="dataContrato" type="date"></div>
+  </div>
+ </fieldset>
+ <fieldset>
+  <legend>Vendedor</legend>
+  <div class="input-grid">
+   <div class="full-width"><label for="vendedorNome">Nome / Razão social</label><input id="vendedorNome" value="BENALI RENT A CAR LTDA"></div>
+   <div><label for="vendedorDoc">CPF / CNPJ</label><input id="vendedorDoc" value="15.373.411/0001-08"></div>
+   <div><label for="vendedorRg">RG / Inscrição estadual</label><input id="vendedorRg"></div>
+   <div class="full-width"><label for="vendedorEndereco">Endereço completo</label><input id="vendedorEndereco" value="Av. Dr. Alexandre Rasgulaeff, 5442, Jardim Paraízo, Maringá/PR, CEP 87083-000"></div>
+   <div><label for="vendedorContato">Telefone / E-mail</label><input id="vendedorContato"></div>
+  </div>
+ </fieldset>
+ <fieldset>
+  <legend>Comprador</legend>
+  <div class="input-grid">
+   <div class="full-width"><label for="compradorNome">Nome completo / Razão social *</label><input id="compradorNome" required></div>
+   <div><label for="compradorDoc">CPF / CNPJ *</label><input id="compradorDoc" required></div>
+   <div><label for="compradorRg">RG / Inscrição estadual</label><input id="compradorRg"></div>
+   <div><label for="compradorNascimento">Data de nascimento (PF)</label><input id="compradorNascimento" type="date"></div>
+   <div><label for="compradorTelefone">Telefone</label><input id="compradorTelefone"></div>
+   <div><label for="compradorEmail">E-mail</label><input id="compradorEmail" type="email"></div>
+   <div class="full-width"><label for="compradorEndereco">Endereço completo *</label><input id="compradorEndereco" required placeholder="Rua, número, complemento, bairro, cidade/UF e CEP"></div>
+  </div>
+ </fieldset>
+ <fieldset>
+  <legend>Identificação do veículo</legend>
+  <div class="input-grid">
+   <div class="full-width"><label for="veiculoModelo">Marca / Modelo / Versão *</label><input id="veiculoModelo" required></div>
+   <div><label for="veiculoAnoFab">Ano fabricação</label><input id="veiculoAnoFab"></div>
+   <div><label for="veiculoAnoMod">Ano modelo</label><input id="veiculoAnoMod"></div>
+   <div><label for="veiculoPlaca">Placa</label><input id="veiculoPlaca" class="mono" maxlength="8"></div>
+   <div><label for="veiculoRenavam">Renavam</label><input id="veiculoRenavam"></div>
+   <div><label for="veiculoChassi">Chassi</label><input id="veiculoChassi"></div>
+   <div><label for="veiculoCor">Cor</label><input id="veiculoCor"></div>
+   <div><label for="veiculoKm">Quilometragem (km)</label><input id="veiculoKm" inputmode="numeric"></div>
+   <div><label for="veiculoCombustivel">Combustível</label><input id="veiculoCombustivel"></div>
+  </div>
+ </fieldset>
+ <fieldset>
+  <legend>Preço e pagamento</legend>
+  <div class="input-grid">
+   <div><label for="precoTotal">Preço total (R$) *</label><input id="precoTotal" required placeholder="0,00"></div>
+   <div><label for="formaPagamento">Forma de pagamento *</label><select id="formaPagamento"><option>À vista</option><option>PIX</option><option>Transferência bancária</option><option>Financiamento</option><option>Parcelamento direto</option><option>Veículo na troca + complemento</option><option>Outra forma</option></select></div>
+   <div><label for="entrada">Entrada (R$)</label><input id="entrada" placeholder="0,00"></div>
+   <div><label for="saldo">Saldo / parcelas (R$)</label><input id="saldo" placeholder="Descrever saldo, quantidade e vencimentos"></div>
+   <div class="full-width"><label for="detalhesPagamento">Detalhes, dados de quitação ou veículo dado na troca</label><textarea id="detalhesPagamento" rows="2"></textarea></div>
+  </div>
+ </fieldset>
+ <fieldset id="avariasFieldset" hidden>
+  <legend>Declaração de avarias / sinistro — preenchimento obrigatório para aditivo</legend>
+  <div class="input-grid">
+   <div><label for="contratoPrincipal">Contrato principal / referência</label><input id="contratoPrincipal" placeholder="Número ou data do contrato original"></div>
+   <div class="full-width"><label for="terceiroInterveniente">Terceiro interveniente (nome e CPF/CNPJ, se houver)</label><input id="terceiroInterveniente" placeholder="Identificação do terceiro envolvido"></div>
+   <div class="full-width"><label for="descricaoAvarias">Descrever danos conhecidos (estrutura, longarinas, coluna, painel, airbags, funilaria etc.) *</label><textarea id="descricaoAvarias" rows="4" placeholder="Descrever de forma específica as avarias existentes e as peças/sistemas afetados."></textarea></div>
+   <div class="full-width"><label for="laudoCsv">Situação de laudo CSV / inspeção / Inmetro</label><textarea id="laudoCsv" rows="2" placeholder="Informar se há necessidade de CSV, inspeção, regularização, pendências ou laudo já emitido."></textarea></div>
+   <div class="full-width"><label for="cienciaComprador">Declarações adicionais e documentos entregues</label><textarea id="cienciaComprador" rows="2"></textarea></div>
+  </div>
+ </fieldset>
+ <fieldset>
+  <legend>Condições adicionais</legend>
+  <div class="input-grid">
+   <div><label for="prazoTransferencia">Prazo para transferência</label><input id="prazoTransferencia" value="30 dias"></div>
+   <div><label for="foro">Foro / Comarca</label><input id="foro" value="Maringá/PR"></div>
+   <div class="full-width"><label for="observacoes">Observações / ressalvas</label><textarea id="observacoes" rows="3"></textarea></div>
+  </div>
+ </fieldset>
+ <div class="legal-note"><strong>Nota de conformidade:</strong> o texto do documento preserva direitos legais inderrogáveis. A indicação de repasse ou ausência de garantia contratual adicional não afasta garantias legais eventualmente aplicáveis, especialmente nas relações de consumo.</div>
+ <div class="action-bar"><button type="button" class="btn-primary" id="btnGerar">Gerar contrato em PDF</button></div>
+</form>
+
+</div>
+<script src="../js/modules/compra-venda.js" defer></script>
+</body></html>

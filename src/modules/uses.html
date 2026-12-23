@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <title>Cadastro no USES</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/modules/robo.css">
+<style>
+.panel{max-width:820px;text-align:left}
+.panel h1,.panel p.desc,.panel .icon-header{text-align:center}
+.drop{border:2px dashed #cbd5e1;border-radius:14px;padding:22px;text-align:center;background:#f8fafc;cursor:pointer;color:#475569;font-weight:600}
+.drop.over{border-color:var(--accent);background:var(--accent-50)}
+.drop small{display:block;font-weight:400;margin-top:4px;color:#64748b}
+.file-list{margin:10px 0 0;padding:0;list-style:none;font-size:13px;color:#475569}
+.veic{border:1px solid #e1e7ef;border-radius:14px;padding:16px;margin:14px 0;background:#fff}
+.veic-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.veic-head strong{font-size:16px;color:#1e3555}
+.veic-head input[type=checkbox]{width:18px;height:18px;padding:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.grid .input-group{margin:0}
+.grid label{font-size:12px;margin-bottom:4px}
+.grid input,.grid select{height:40px;font-size:14px;text-align:left;padding:0 12px;border-radius:10px;border:2px solid #e6e9ee;background:#f9fafb;width:100%;box-sizing:border-box;font-family:inherit;font-weight:600}
+.avisos{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#fef3c7;color:#92400e;font-size:13px}
+.avisos div+div{margin-top:4px}
+.status-card{white-space:pre-line}
+.task-row{padding:12px;border:1px solid #e1e7ef;border-radius:10px;margin:8px 0;background:#fff}
+.task-row strong{display:block;color:#1e3555}.task-meta{font-size:12px;color:#64748b;margin-top:4px}
+.dica{font-size:13px;color:#64748b;margin:6px 0 0}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.panel{padding:22px}}
+</style></head>
+<body>
+    <div class="wrap">
+        <div class="panel">
+            <div class="icon-header">🚗</div>
+            <h1>Cadastro de Veículos no USES</h1>
+            <p class="desc">Envie a nota fiscal e o CRLV-e (PDF). O sistema lê os dados, você confere e o robô cadastra no USES.</p>
+
+            <div class="input-group">
+                <label for="senha_master">Senha de Autorização:</label>
+                <input type="password" id="senha_master" placeholder="Digite a senha do sistema">
+            </div>
+
+            <div class="drop" id="drop" tabindex="0" role="button" aria-label="Escolher PDFs">
+                📄 Clique ou arraste os PDFs aqui
+                <small>Uma NF (DANFE) + um CRLV-e por veículo · pode enviar vários veículos juntos</small>
+            </div>
+            <div class="input-group" style="margin-top:14px">
+                <label for="listaFrotas">Números de frota (um por veículo, na mesma ordem dos documentos):</label>
+                <textarea id="listaFrotas" rows="3" placeholder="Ex.:\n101\n102\n103"></textarea>
+                <p class="dica">A frota será associada a cada veículo pela ordem dos PDFs e poderá ser conferida antes do cadastro.</p>
+            </div>
+            <input type="file" id="arquivos" accept="application/pdf,.pdf" multiple hidden>
+            <ul class="file-list" id="listaArquivos"></ul>
+
+            <button class="btnPrimary" id="btnLer" disabled style="margin-top:14px">🔍 LER PDFs</button>
+            <div id="statusLer" class="status-card"></div>
+
+            <section id="conferencia" hidden>
+                <hr>
+                <h1 style="font-size:19px">Confira os dados</h1>
+                <p class="dica">Corrija qualquer campo antes de cadastrar. Marcas e demais campos fixos (Benali, Maringá, opcionais…) vêm da configuração do robô.</p>
+                <div id="veiculos"></div>
+
+                <div class="row-buttons">
+                    <button class="btnPrimary" id="btnTeste">🧪 Testar sem salvar</button>
+                    <button class="btnPrimary btnSuccess" id="btnCadastrar">✅ Cadastrar no USES</button>
+                </div>
+                <p class="dica">“Testar sem salvar” preenche o 1º veículo marcado e NÃO grava nada no USES.</p>
+
+                <div id="progress_uses" class="progress-box">
+                    <div class="progress-header"><span>Robô do USES</span><span id="progress_uses_pct" class="progress-pct">0%</span></div>
+                    <div class="progress-bar-bg"><div id="progress_uses_fill" class="progress-bar-fill"></div></div>
+                    <div id="progress_uses_msg" class="progress-msg">Aguardando...</div>
+                </div>
+                <div id="statusUses" class="status-card"></div>
+            </section>
+
+            <hr>
+            <section class="history-section">
+                <div class="history-header"><h3>Últimos cadastros</h3><div><button type="button" class="btn-refresh" id="btnAtualizarHistorico">Atualizar</button></div></div>
+                <div id="historicoUses"><p>Carregando histórico...</p></div>
+            </section>
+        </div>
+    </div>
+
+    <script src="../js/config.js" defer></script>
+    <script src="../js/api.js" defer></script>
+    <script src="../js/modules/uses.js" defer></script>
+</body>
+</html>

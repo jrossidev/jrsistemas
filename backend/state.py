@@ -1,18 +1,11 @@
-status_robo_lote = {'concluido': True, 'mensagem': ''}
-status_robo_auto = {'concluido': True, 'mensagem': ''}
-status_robo_crlv = {'concluido': True, 'mensagem': '', 'arquivo': ''}
+"""Compatibilidade com rotinas antigas; o estado atual é consultado pela API de tarefas."""
+def set_status_crlv(*args, **kwargs):
+    # Mantido apenas para compatibilidade com o robô CRLV legado.
+    return None
 
 
-def set_status_lote(concluido, mensagem):
-    status_robo_lote.clear()
-    status_robo_lote.update({'concluido': concluido, 'mensagem': mensagem})
-
-
-def set_status_auto(concluido, mensagem):
-    status_robo_auto.clear()
-    status_robo_auto.update({'concluido': concluido, 'mensagem': mensagem})
-
-
-def set_status_crlv(concluido, mensagem, arquivo=''):
-    status_robo_crlv.clear()
-    status_robo_crlv.update({'concluido': concluido, 'mensagem': mensagem, 'arquivo': arquivo})
+def set_status_auto(finalizado=False, mensagem="", *args, **kwargs):
+    # Compatibilidade com a automação VEX; o progresso real vai pelo task_manager.
+    if mensagem:
+        print(mensagem, flush=True)
+    return None
