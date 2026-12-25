@@ -63,6 +63,91 @@ document.getElementById('items')?.addEventListener('input', event => {
         badge.className = 'catalog-match needs-review';
         badge.textContent = 'Descrição alterada; a associação será refeita antes de criar a O.S.';
     }
+    agendarBuscaCatalogo(event.target.value);
 });
+
+let timerFornecedor = null;
+let timerCatalogo = null;
+
+function apiBase() {
+    return (window.APP_CONFIG && window.APP_CONFIG.API_BASE_URL) || '';
+}
+
+function authHdrs() {
+    return (window.APP_CONFIG && window.APP_CONFIG.authHeaders && window.APP_CONFIG.authHeaders()) || {};
+}
+
+async function buscarFornecedores(q) {
+    const lista = document.getElementById('fornecedoresList');
+    const st = document.getElementById('supplierStatus');
+    if (!lista || !apiBase()) return;
+    try {
+        const r = await fetch(`${apiBase()}/api/maintenance/fornecedores?q=${encodeURIComponent(q || '')}`, { headers: authHdrs() });
+        if (!r.ok) return;
+        const d = await r.json();
+        const items = d.items || [];
+        lista.replaceChildren(...items.map(it => {
+            const o = document.createElement('option');
+            o.value = `${it.codigo} - ${it.nome}`;
+            if (it.municipio_uf) o.label = `${it.nome} (${it.municipio_uf})`;
+            return o;
+        }));
+        if (!st) return;
+        if (!(q || '').trim()) {
+            st.textContent = '';
+            return;
+        }
+        if (items.length === 1) {
+            st.style.color = '#087443';
+            st.textContent = `✓ USES #${items[0].codigo} · ${items[0].nome}${items[0].municipio_uf ? ' (' + items[0].municipio_uf + ')' : ''}`;
+        } else if (items.length > 1) {
+            st.style.color = '#9a5b00';
+            st.textContent = `${items.length} fornecedores encontrados — escolha um da lista.`;
+        } else {
+            st.style.color = '#9a5b00';
+            st.textContent = 'Não achei no CSV local; o robô vai tentar buscar direto no USES.';
+        }
+    } catch (_) {
+        // Silencioso se o servidor local estiver offline
+    }
+}
+
+async function buscarCatalogo(q) {
+    const lista = document.getElementById('catalogoList');
+    if (!lista || !apiBase()) return;
+    const texto = (q || '').trim();
+    if (texto.length < 2) return;
+    try {
+        const r = await fetch(`${apiBase()}/api/maintenance/catalogo?q=${encodeURIComponent(texto)}`, { headers: authHdrs() });
+        if (!r.ok) return;
+        const d = await r.json();
+        const items = d.items || [];
+        lista.replaceChildren(...items.map(it => {
+            const o = document.createElement('option');
+            o.value = it.description;
+            o.label = `#${it.code} · ${it.type}`;
+            return o;
+        }));
+    } catch (_) {
+        // Silencioso se o servidor local estiver offline
+    }
+}
+
+function agendarBuscaCatalogo(q) {
+    clearTimeout(timerCatalogo);
+    timerCatalogo = setTimeout(() => buscarCatalogo(q), 250);
+}
+
+const supplierInput = document.getElementById('supplier');
+if (supplierInput) {
+    supplierInput.addEventListener('input', () => {
+        clearTimeout(timerFornecedor);
+        timerFornecedor = setTimeout(() => buscarFornecedores(supplierInput.value), 250);
+    });
+    supplierInput.addEventListener('change', () => buscarFornecedores(supplierInput.value));
+    supplierInput.addEventListener('focus', () => {
+        if (supplierInput.value.trim()) buscarFornecedores(supplierInput.value);
+    });
+}
 
 render();

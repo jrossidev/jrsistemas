@@ -18,13 +18,13 @@ from security import (  # noqa: E402  (precisa vir depois do load_dotenv)
     validar_cnpj,
     validar_data_br,
 )
-from services.fornecedores import procurar, rotulo  # noqa: E402
+from services.fornecedores import listar_fornecedores, procurar, rotulo  # noqa: E402
 from services.crlv_pr import CNPJ_PADRAO, executar_crlv_invisivel  # noqa: E402
 from services.lote import processar_lista_invisivel  # noqa: E402
 from services.vex import executar_automacao_invisivel  # noqa: E402
 from services.uses import executar_uses_cadastro  # noqa: E402
 from services.uses_os import executar_uses_os  # noqa: E402
-from services.uses_catalog import associar_item  # noqa: E402
+from services.uses_catalog import associar_item, carregar_catalogo, normalizar  # noqa: E402
 from services.uses_config import MESES, dados_modelo  # noqa: E402
 from registry import bp as registry_bp, init_registry, get_document_summary, get_pending_overview  # noqa: E402
 from task_manager import (  # noqa: E402
@@ -412,6 +412,40 @@ def get_maintenance_os_task(task_id):
     if not task or task.get('type') != 'uses_os':
         return _erro('Tarefa de O.S. não encontrada.', 404)
     return jsonify({'status': 'sucesso', 'task': public_task(task)})
+
+
+@app.route('/api/maintenance/fornecedores', methods=['GET'])
+def search_maintenance_suppliers():
+    q = (request.args.get('q') or '').strip()[:120]
+    try:
+        items = listar_fornecedores(q, limite=25)
+    except Exception:
+        items = []
+    return jsonify({'status': 'sucesso', 'items': items})
+
+
+@app.route('/api/maintenance/catalogo', methods=['GET'])
+def search_maintenance_catalog():
+    q = (request.args.get('q') or '').strip()[:120]
+    try:
+        ativos = [i for i in carregar_catalogo() if i.get('active')]
+        if not q:
+            achados = ativos[:30]
+        else:
+            qn = normalizar(q)
+            tokens = qn.split()
+            achados = [
+                i for i in ativos
+                if (q.isdigit() and str(i.get('code', '')).startswith(q))
+                or (tokens and all(t in i.get('normalized', '') for t in tokens))
+            ][:30]
+        items = [
+            {'code': i['code'], 'description': i['description'], 'type': i['type']}
+            for i in achados
+        ]
+    except Exception:
+        items = []
+    return jsonify({'status': 'sucesso', 'items': items})
 
 
 @app.route('/api/uses/cadastrar', methods=['POST'])

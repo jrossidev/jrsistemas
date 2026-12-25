@@ -88,6 +88,13 @@ def _chave_texto(value):
     return re.sub(r'[^a-z0-9]+', '', value)
 
 
+def _tokens_sig(value):
+    limpo = unicodedata.normalize('NFKD', str(value or ''))
+    limpo = ''.join(c for c in limpo if not unicodedata.combining(c)).casefold()
+    ignorar = {'de', 'da', 'do', 'das', 'dos', 'e', 'ltda', 'eireli', 'me', 'epp', 'sa'}
+    return [p for p in re.findall(r'[a-z0-9]+', limpo) if p not in ignorar]
+
+
 def corresponde(label, exact):
     """O USES mostra 'código - nome - cidade - UF - razão social'."""
     wanted = _chave_texto(exact)
@@ -97,45 +104,126 @@ def corresponde(label, exact):
     return _chave_texto(label) == wanted or any(_chave_texto(p) == wanted for p in partes)
 
 
+def corresponde_flexivel(label, exact):
+    """Aceita quando todas as palavras significativas da busca estão no rótulo do USES."""
+    tokens = _tokens_sig(exact)
+    if not tokens:
+        return False
+    alvo_chave = _chave_texto(label)
+    alvo_tokens = set(_tokens_sig(label))
+    if _chave_texto(exact) and _chave_texto(exact) in alvo_chave:
+        return True
+    return all(t in alvo_tokens or (len(t) >= 4 and any(a.startswith(t) for a in alvo_tokens))
+               for t in tokens)
+
+
+def _esperar_opcoes_busca(page, campo, chave, timeout_ms=4000):
+    """Espera inteligente até o USES preencher #list_busca ou #field_CHAVE."""
+    try:
+        page.wait_for_function(
+            """([chaveId]) => {
+                const c = document.getElementById(chaveId);
+                if (c && c.value && c.value.trim()) return true;
+                const lb = document.getElementById('list_busca');
+                return lb && lb.options && lb.options.length > 0;
+            }""",
+            arg=[f'{campo}_CHAVE'],
+            timeout=timeout_ms,
+        )
+    except Exception:
+        page.wait_for_timeout(400)
+
+
+def _tentativas_query(query, field):
+    q = str(query or '').strip()
+    tentativas = [q] if q else []
+    if field == 'fornecedor' and q:
+        sem_hifen = re.split(r'\s*-\s*', q, maxsplit=1)[0].strip()
+        if sem_hifen and sem_hifen != q and len(_tokens_sig(sem_hifen)) >= 1:
+            tentativas.append(sem_hifen)
+        # Se tiver "Nome Cidade UF", tenta só as 2 primeiras palavras relevantes
+        palavras = q.split()
+        if len(palavras) >= 3:
+            curta = ' '.join(palavras[:2]).strip(' -/')
+            if curta and curta not in tentativas:
+                tentativas.append(curta)
+    return tentativas
+
+
 def selecionar(page, field, query, button, exact=None, catalog_code=None):
     campo = page.locator(f'#{field}')
     chave = page.locator(f'#{field}_CHAVE')
-    chave.evaluate('(e) => e.value = ""')
-    campo.fill(query)
-    page.locator(f'[name="{button}"]').click()
-    page.wait_for_timeout(1400)
-    result = chave.input_value()
-    if exact:
+    tentativas = _tentativas_query(query, field)
+    ultimo_erro = None
+    for idx, q_atual in enumerate(tentativas):
+        chave.evaluate('(e) => e.value = ""')
+        campo.fill(q_atual)
+        page.locator(f'[name="{button}"]').click()
+        _esperar_opcoes_busca(page, field, chave, timeout_ms=4000 if idx == 0 else 2500)
+        result = chave.input_value()
+        if not exact:
+            if result:
+                return result
+            option_data = page.locator('#list_busca option').evaluate_all(
+                "els => els.map(e => ({label:e.textContent.trim(), value:e.value}))"
+            )
+            if len(option_data) == 1:
+                op = option_data[0]
+                if op['value']:
+                    page.locator('#list_busca').select_option(value=op['value'])
+                else:
+                    page.locator('#list_busca').select_option(label=op['label'])
+                page.locator('#list_busca').press('Enter')
+                page.wait_for_timeout(300)
+                result = chave.input_value()
+                if result:
+                    return result
+            ultimo_erro = f'Não consegui associar {field} ao cadastro do USES: {q_atual}'
+            continue
+
         options = page.locator('#list_busca option')
         option_data = options.evaluate_all("els => els.map(e => ({label:e.textContent.trim(), value:e.value}))")
-        chosen = next((o for o in option_data
-                       if catalog_code and (str(o['value']).strip() == str(catalog_code)
-                                            or o['label'].startswith(f'{catalog_code} - '))
-                       and _chave_texto(exact) in _chave_texto(o['label'])), None)
+        chosen = None
+        if catalog_code:
+            chosen = next((o for o in option_data
+                           if str(o['value']).strip() == str(catalog_code)
+                           or o['label'].startswith(f'{catalog_code} - ')), None)
         if not chosen:
             iguais = [o for o in option_data if corresponde(o['label'], exact)]
             if len(iguais) > 1:
                 raise RuntimeError(f'Há mais de um cadastro para {exact}: '
                                    + ' | '.join(o['label'] for o in iguais[:5]))
             chosen = iguais[0] if iguais else None
+        if not chosen and field == 'fornecedor':
+            # Busca flexível: aceita quando o nome bate sem precisar de igualdade exata com cidade/razão social.
+            flex = [o for o in option_data if corresponde_flexivel(o['label'], exact)]
+            if len(flex) == 1:
+                chosen = flex[0]
+            elif not flex and len(option_data) == 1 and q_atual == tentativas[0]:
+                chosen = option_data[0]
+            elif len(flex) > 1:
+                raise RuntimeError(f'Há mais de um fornecedor possível para {exact}: '
+                                   + ' | '.join(o['label'] for o in flex[:5]))
         if chosen:
             if chosen['value']:
                 page.locator('#list_busca').select_option(value=chosen['value'])
             else:
                 page.locator('#list_busca').select_option(label=chosen['label'])
             page.locator('#list_busca').press('Enter')
-            page.wait_for_timeout(300)
+            page.wait_for_timeout(350)
             result = chave.input_value()
-        elif corresponde(campo.input_value(), exact):
-            # Algumas telas já aplicam o resultado ao campo antes de preencher
-            # #list_busca. Nesse caso, validar o campo evita falso erro.
+            if result:
+                return result
+        elif corresponde(campo.input_value(), exact) or (
+            field == 'fornecedor' and corresponde_flexivel(campo.input_value(), exact)
+        ):
+            # Algumas telas já aplicam o resultado ao campo antes de preencher #list_busca.
             result = chave.input_value() or campo.input_value()
-        else:
-            vistas = ' | '.join(o['label'] for o in option_data[:5]) or campo.input_value() or 'nenhuma'
-            raise RuntimeError(f'Opção cadastrada não encontrada: {exact}. USES mostrou: {vistas}')
-    if not result:
-        raise RuntimeError(f'Não consegui associar {field} ao cadastro do USES: {query}')
-    return result
+            if result:
+                return result
+        vistas = ' | '.join(o['label'] for o in option_data[:5]) or campo.input_value() or 'nenhuma'
+        ultimo_erro = f'Opção cadastrada não encontrada: {exact}. USES mostrou: {vistas}'
+    raise RuntimeError(ultimo_erro or f'Não consegui associar {field} ao cadastro do USES: {query}')
 
 
 def criar_os(dados, debug_dir=None):

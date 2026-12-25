@@ -28,6 +28,7 @@ backend/setup_certificado.md
 
 # Arquivos de backup, zips pesados e logs
 *.zip
+backup-*.json
 saida*.txt
 visual/
 _interno/
